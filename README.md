@@ -135,9 +135,16 @@ python scripts/make_macros.py
 python -m pytest tests -q
 
 # 5. periksa konsistensi naskah terhadap hasil
-python scripts/check_macros.py      # setiap makro yang dipakai terdefinisi
+python scripts/check_macros.py      # makro terdefinisi + namanya legal untuk TeX + rujukan resolve
 python scripts/verify_results.py    # setiap klaim substantive diturunkan ulang dari CSV
+python scripts/smoke_compile.py     # benar-benar mengompilasi naskah (kelas stub)
 ```
+
+> **Nama makro LaTeX tidak boleh mengandung angka.** TeX mengakhiri kontrol-sekuens
+> pada karakter non-huruf pertama, jadi `\ablK1MnistClean` dibaca sebagai `\ablK`
+> diikuti teks `1MnistClean`. Kesalahan ini pernah lolos ke submisi sungguhan dan
+> menghasilkan `Missing \begin{document}` plus seratus error turunan;
+> `check_macros.py` sekarang menolaknya, dan `smoke_compile.py` menangkapnya juga.
 
 ### Mengirim naskah ke Overleaf
 

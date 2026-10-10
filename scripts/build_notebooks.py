@@ -1241,6 +1241,7 @@ for nama in gambar:
 """),
         code(r"""
 import importlib
+import inspect
 
 def jalankan(nama_modul):
     spec = importlib.util.spec_from_file_location(
@@ -1248,6 +1249,11 @@ def jalankan(nama_modul):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     print(f"===== {nama_modul} =====")
+    # Teruskan daftar argumen kosong bila main() menerimanya. Tanpa ini, argparse
+    # di dalam modul membaca sys.argv milik proses pemanggil -- di kernel Jupyter
+    # itu berisi '-f /path/kernel.json', sehingga pemanggilan gagal.
+    if inspect.signature(mod.main).parameters:
+        return mod.main([])
     return mod.main()
 
 rc1 = jalankan("make_macros")

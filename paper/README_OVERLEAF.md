@@ -55,6 +55,29 @@ which ships with TeX Live and MiKTeX and is already available on Overleaf.
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
+## Verify before uploading
+
+Two minutes here saves a round trip through the Overleaf error log:
+
+```bash
+python scripts/check_macros.py                              # macros defined and legal
+python scripts/check_macros.py --tex paper/overleaf/main.tex  # the bundle too
+python scripts/smoke_compile.py                             # actually compiles it
+```
+
+`check_macros.py` enforces that every macro **name** is letters-only. TeX ends a
+control sequence at the first non-letter, so `\ablK1MnistClean` is not one macro
+but `\ablK` followed by the text `1MnistClean`; a manuscript full of such names
+fails with `Missing \begin{document}` and then a hundred follow-on errors. That
+mistake reached a real submission once.
+
+`smoke_compile.py` substitutes a small stub for `interact.cls` and compiles the
+manuscript with Tectonic (or `pdflatex`). It validates the body — every control
+sequence exists, the tables and figures are well formed, the bibliography
+resolves — but **not** the Taylor & Francis layout, which only the real class can
+do. It found the undeclared `theorem` environment that would otherwise have been
+the next error on Overleaf.
+
 ## Do not edit `numbers.tex` by hand
 
 It is produced by `scripts/make_macros.py`, which reads `results/tables/*.csv`:
@@ -63,8 +86,9 @@ It is produced by `scripts/make_macros.py`, which reads `results/tables/*.csv`:
 python experiments/run_all.py          # or run the stages you need
 python scripts/make_figures.py         # regenerates figures/ and results/figures/
 python scripts/make_macros.py          # regenerates numbers.tex
-python scripts/check_macros.py         # macros defined, values LaTeX-safe, refs resolve
+python scripts/check_macros.py         # macros defined, names legal, refs resolve
 python scripts/bundle_paper.py         # self-contained Overleaf folder + zip
+python scripts/smoke_compile.py        # compiles the body against a stub class
 python scripts/verify_results.py       # the paper's claims follow from the tables
 ```
 

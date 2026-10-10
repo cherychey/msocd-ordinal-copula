@@ -45,8 +45,50 @@ def num(value: float, digits: int = 3) -> str:
     return f"{value:.{digits}f}"
 
 
+# --------------------------------------------------------------------------- #
+# Macro names must be letters only.
+#
+# A TeX control sequence is a backslash followed by *letters*; a digit ends it.
+# So ``\ablK1MnistClean`` is not one macro but the macro ``\ablK`` followed by
+# the characters ``1MnistClean``, and a file full of such names produces
+# "Missing \begin{document}" followed by a hundred errors.  Every generated name
+# is therefore transliterated here, and asserted to be letters-only, before it is
+# written.  Getting this wrong once cost a full round trip with the journal
+# template, so the assertion is deliberately fatal.
+# --------------------------------------------------------------------------- #
+
+_DIGIT_WORDS = {
+    "0": "Zero", "1": "One", "2": "Two", "3": "Three", "4": "Four",
+    "5": "Five", "6": "Six", "7": "Seven", "8": "Eight", "9": "Nine",
+}
+
+#: Fragments whose digits are part of an identifier rather than a number to
+#: spell out; transliterating them character by character would give names like
+#: ``accHistSixFourMnistClean``.  Longest fragment first.
+_FRAGMENTS = (
+    ("Hist64", "Hist"),        # the 64-bin intensity histogram baseline
+    ("gamma045", "gammaLow"),  # the gamma = 0.45 condition
+    ("gamma220", "gammaHigh"),  # the gamma = 2.20 condition
+    ("noise005", "noiseLow"),  # the sigma = 0.05 condition
+    ("noise015", "noiseHigh"),  # the sigma = 0.15 condition
+)
+
+
+def latex_name(name: str) -> str:
+    """Transliterate a macro name into one TeX can actually parse."""
+    for fragment, replacement in _FRAGMENTS:
+        name = name.replace(fragment, replacement)
+    return "".join(_DIGIT_WORDS[ch] if ch.isdigit() else ch for ch in name)
+
+
 def define(name: str, value: str) -> None:
-    MACROS[name] = value
+    safe = latex_name(name)
+    if not safe.isalpha():
+        raise ValueError(
+            f"macro name {name!r} transliterates to {safe!r}, which is not "
+            "letters-only; TeX would read the tail as ordinary text"
+        )
+    MACROS[safe] = value
 
 
 def define_num(name: str, value: float, digits: int = 3) -> None:
