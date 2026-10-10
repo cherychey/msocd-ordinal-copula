@@ -505,7 +505,8 @@ files, so the tables, the figures and the text are three views of one artefact.
 
 Table~\ref{Tab1} reports, for every descriptor, the mean absolute change produced by the strictly increasing maps
 of Section~\ref{Sec52}, both when the map is evaluated in floating point and when its result is stored as an
-8-bit image. The first column is the prediction of Theorem~\ref{Thm1}: \msocd{} changes by exactly
+8-bit image; Figure~\ref{FigInvariance} shows the same comparison graphically. The first column is the prediction
+of Theorem~\ref{Thm1}: \msocd{} changes by exactly
 \invMSOCDExact{}, as does the rank-pixel baseline, while raw pixels change by \invRawExact{}, the intensity
 histogram by \invHist64Exact{} and HOG by \invHogExact{}. The second column is the realistic pipeline. Because
 rounding two distinct grey levels onto the same integer destroys strict monotonicity, no descriptor is exactly
@@ -581,11 +582,12 @@ valid, is vacuous.}
 \label{FigFlip}
 \end{figure}
 
-Remark~\ref{Rem2} is checked in two steps. On synthetic images whose intensities are all distinct, the reversal
-error of every descriptor block is \reversalResidual{} --- exact to machine precision. On MNIST, only
-\tieFreeMean{} of blocks are tie-free, and the deviation from exact reversal is large; but it correlates
-\reversalCorr{} with the tie-free fraction, and recomputing the block histogram on tie-free blocks alone reduces
-the residual to \reversalResidual{}. The tie structure, and not the descriptor, is what fails.
+Remark~\ref{Rem2} is checked in two steps, summarised in Figure~\ref{FigReversal}. On synthetic images whose
+intensities are all distinct, the reversal error of every descriptor block is \reversalResidual{} --- exact to
+machine precision. On MNIST, only \tieFreeMean{} of blocks are tie-free, and the deviation from exact reversal is
+large; but it correlates \reversalCorr{} with the tie-free fraction, and recomputing the block histogram on
+tie-free blocks alone reduces the residual to \reversalResidual{}. The tie structure, and not the descriptor, is
+what fails.
 
 \begin{figure}[h]
 \centering

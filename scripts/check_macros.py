@@ -42,13 +42,35 @@ BUILTIN = {
 DEFINED_IN_TEX = {"msocd", "TV"}
 
 
-def main() -> int:
-    tex = (PAPER / "main.tex").read_text(encoding="utf-8")
-    numbers_path = PAPER / "numbers.tex"
-    if not numbers_path.exists():
-        print(f"FAIL: {numbers_path} does not exist; run scripts/make_macros.py")
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--tex", default=str(PAPER / "main.tex"),
+                    help="manuscript to check; point it at paper/overleaf/main.tex "
+                         "to validate the self-contained Overleaf bundle")
+    args = ap.parse_args(argv)
+
+    tex_path = Path(args.tex)
+    if not tex_path.exists():
+        print(f"FAIL: {tex_path} does not exist")
         return 1
-    numbers = numbers_path.read_text(encoding="utf-8")
+    tex = tex_path.read_text(encoding="utf-8")
+
+    # numbers.tex is only needed when the manuscript actually includes it; the
+    # bundled copy has the macros inlined already.
+    numbers = ""
+    if re.search(r"\\input\{numbers\}", tex):
+        numbers_path = tex_path.parent / "numbers.tex"
+        if not numbers_path.exists():
+            print(f"FAIL: {tex_path.name} does \\input{{numbers}} but "
+                  f"{numbers_path} does not exist.")
+            print("      Upload paper/numbers.tex, or use the self-contained "
+                  "bundle from scripts/bundle_paper.py.")
+            return 1
+        numbers = numbers_path.read_text(encoding="utf-8")
+    else:
+        print(f"({tex_path.name} has the macros inlined; numbers.tex not needed)")
 
     defined = set(re.findall(r"\\newcommand\{\\([A-Za-z][A-Za-z0-9]*)\}", numbers))
     defined |= set(re.findall(r"\\newcommand\{\\([A-Za-z][A-Za-z0-9]*)\}", tex))
@@ -66,18 +88,42 @@ def main() -> int:
                      if re.sub(r"[0-9]+$", "", m) not in BUILTIN)
     unused = sorted(d for d in defined if d not in used)
 
+    # A macro value containing an unescaped % would comment out the rest of the
+    # line and silently break the PDF, so check the values too.
+    unsafe: list[str] = []
+    for name, value in re.findall(
+            r"\\newcommand\{\\([A-Za-z][A-Za-z0-9]*)\}\{([^}]*)\}", numbers or tex):
+        cleaned = value.replace(r"\%", "").replace(r"\&", "").replace(r"\#", "")
+        if any(ch in cleaned for ch in "%&#"):
+            unsafe.append(f"\\{name} = {value}")
+
+    # Cross-references must resolve, or LaTeX prints ?? in the PDF.
+    defined_labels = set(re.findall(r"\\label\{([^}]+)\}", tex))
+    referenced = set(re.findall(r"\\(?:ref|eqref)\{([^}]+)\}", tex))
+    dangling = sorted(referenced - defined_labels)
+
     print(f"macros defined : {len(defined)}")
     print(f"macros used    : {len(used)}")
+    print(f"labels         : {len(defined_labels)} defined, {len(referenced)} referenced")
     if missing:
-        print(f"\nMISSING ({len(missing)}): these appear in main.tex but are not defined")
+        print(f"\nMISSING ({len(missing)}): these appear in {tex_path.name} but are not defined")
         for m in missing:
             print(f"  \\{m}")
+    if unsafe:
+        print(f"\nUNSAFE VALUES ({len(unsafe)}): an unescaped % &# breaks the PDF")
+        for entry in unsafe:
+            print(f"  {entry}")
+    if dangling:
+        print(f"\nDANGLING REFERENCES ({len(dangling)}): these would print ??")
+        for entry in dangling:
+            print(f"  \\ref{{{entry}}}")
     if unused:
         print(f"\nunused definitions: {len(unused)} (harmless: they are quoted in"
               " the tables and figures but not in the prose)")
-    if not missing:
-        print("\nOK: every macro used in main.tex is defined.")
-    return 1 if missing else 0
+    if not (missing or unsafe or dangling):
+        print("\nOK: every macro used is defined, every value is LaTeX-safe, "
+              "and every reference resolves.")
+    return 1 if (missing or unsafe or dangling) else 0
 
 
 if __name__ == "__main__":

@@ -139,6 +139,21 @@ python scripts/check_macros.py      # setiap makro yang dipakai terdefinisi
 python scripts/verify_results.py    # setiap klaim substantive diturunkan ulang dari CSV
 ```
 
+### Mengirim naskah ke Overleaf
+
+`main.tex` mengambil angkanya dari `numbers.tex` lewat `\input{numbers}`. Bila
+berkas itu tidak ikut ter-upload, kompilasi berhenti dengan
+`LaTeX Error: File 'numbers.tex' not found`. Untuk menghindarinya:
+
+```bash
+python scripts/bundle_paper.py      # -> paper/overleaf/ dan paper/overleaf.zip
+```
+
+Bundel itu menyalin-tempel isi `numbers.tex` ke dalam `main.tex`, menyalin hanya
+sepuluh gambar yang benar-benar dirujuk, dan menyertakan panduan unggah. Unggah
+`paper/overleaf.zip` lewat *New Project → Upload Project*, tambahkan
+`interact.cls` dari template Taylor & Francis, lalu compile dengan pdfLaTeX.
+
 **Penting — jalankan tahap secara berurutan, jangan paralel.** Back-end klastering
 `ward`, `average` dan `spectral` mengalokasikan matriks $O(n^2)$; menjalankan empat
 driver sekaligus memperlambat setiap tahap lebih dari satu orde besaran (terukur:

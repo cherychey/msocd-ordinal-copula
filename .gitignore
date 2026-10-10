@@ -32,5 +32,10 @@ htmlcov/
 notebooks/.ipynb_checkpoints/
 .ipynb_checkpoints/
 
+# Overleaf bundle: derived from paper/ by scripts/bundle_paper.py, regenerate on
+# demand rather than committing a 2 MB zip of the figures
+paper/overleaf/
+paper/overleaf.zip
+
 # Locally installed portable Git (helper for machines without git); never commit
 tools/
