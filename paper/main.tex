@@ -442,7 +442,7 @@ battery on a row of digits.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.98\textwidth]{fig_examples.png}
+\includegraphics[width=0.98\textwidth]{figures/fig_examples.png}
 \caption{The photometric perturbation battery applied to eight MNIST digits. The first eight rows are strictly
 increasing maps, to which \msocd{} is exactly invariant; the last three are the negative controls.}
 \label{FigExamples}
@@ -535,6 +535,17 @@ HOG                           & \invHogExact{}     & \quantHog{} \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig_invariance.png}
+\caption{Theorem~\ref{Thm1} in one picture. Bars are the mean absolute change of each descriptor under the six
+strictly increasing tone maps, on a logarithmic scale, evaluated in floating point (left bar of each pair) and
+after storing the result as an 8-bit image (right bar). \msocd{} and the rank baseline are annotated ``exact 0'':
+they do not change at all. Raw pixels change by up to $115$ grey levels, three orders of magnitude above
+anything else.}
+\label{FigInvariance}
+\end{figure}
+
 Theorem~\ref{Thm2} is checked by measuring all four quantities of the chain
 $\TV \le \text{change rate} \le \Pr[A_\varepsilon] \le \min(1,24M\varepsilon)$ over a grid of perturbation radii,
 for two perturbation mechanisms and on three fields. The chain \flipChainHolds{} at every radius, on both
@@ -559,7 +570,7 @@ exactly invariant to the map; what remains is the storage.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.98\textwidth]{fig_flip_bound.png}
+\includegraphics[width=0.98\textwidth]{figures/fig_flip_bound.png}
 \caption{Theorem~\ref{Thm2} verified on two continuous fields. The total variation distance between block-pattern
 histograms is always below the pattern change rate, which is below the ambiguity probability
 $\Pr[A_\varepsilon]$, which is below the union bound; the analytic bound $24M\varepsilon$ of
@@ -575,6 +586,16 @@ error of every descriptor block is \reversalResidual{} --- exact to machine prec
 \tieFreeMean{} of blocks are tie-free, and the deviation from exact reversal is large; but it correlates
 \reversalCorr{} with the tie-free fraction, and recomputing the block histogram on tie-free blocks alone reduces
 the residual to \reversalResidual{}. The tie structure, and not the descriptor, is what fails.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig_reversal.png}
+\caption{Remark~\ref{Rem2}. Left: for each of 200 MNIST images, the deviation of the block-pattern histogram
+from exact reversal under $I\mapsto 255-I$, against the fraction of that image's blocks whose four intensities
+are distinct. Orange points recompute the histogram on tie-free blocks only; they sit on zero. Right: on
+synthetic images with no ties at all, the reversal is exact at every scale.}
+\label{FigReversal}
+\end{figure}
 
 \subsection{Controlled simulation}
 \label{Sec62}
@@ -624,7 +645,7 @@ LBP               & \simidentityLbpAcc{}   & \simgamma045LbpAcc{}   & \simhisteq
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.98\textwidth]{fig_simulation_sweeps.png}
+\includegraphics[width=0.98\textwidth]{figures/fig_simulation_sweeps.png}
 \caption{Simulation sweeps. Solid lines are the clean data and dashed lines a per-image random gamma; bars are
 95\% bootstrap intervals over independent replications. Left: noise level $\sigma$ from $0.05$ to $0.45$. Right:
 images per class from $10$ to $80$. The ranking is the same at every point of both sweeps.}
@@ -711,8 +732,8 @@ Random projection   & \accRandprojMnistClean{} & \accRandprojMnistMonotone{} & \
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.98\textwidth]{fig_invariance_gap_mnist.png}\\[2pt]
-\includegraphics[width=0.98\textwidth]{fig_invariance_gap_cifar10.png}
+\includegraphics[width=0.98\textwidth]{figures/fig_invariance_gap_mnist.png}\\[2pt]
+\includegraphics[width=0.98\textwidth]{figures/fig_invariance_gap_cifar10.png}
 \caption{The cost of photometric distortion. Bars are ACC on clean data and averaged over the eight strictly
 increasing tone maps; the annotation is the change. \msocd{} and the rank baseline are the only descriptors whose
 annotation is near zero.}
@@ -835,7 +856,7 @@ LBP          & \stabLbpMnistidentity{}   & \stabLbpCifaridentity{}   & \stabLbpM
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.80\textwidth]{fig_stability_mnist.png}
+\includegraphics[width=0.80\textwidth]{figures/fig_stability_mnist.png}
 \caption{Left: cluster stability against whether the data-driven choice of $k$ recovers the true number of
 classes. Right: stability by descriptor. A descriptor can reach a respectable ACC by fitting sampling noise;
 the stability axis separates that case from genuine structure.}
@@ -873,8 +894,8 @@ LBP          & \fullLbpMnistidentity{}       & \fullLbpMnistperimagegamma{}   & 
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.98\textwidth]{fig_acc_heatmap_mnist.png}\\[2pt]
-\includegraphics[width=0.98\textwidth]{fig_acc_heatmap_cifar10.png}
+\includegraphics[width=0.98\textwidth]{figures/fig_acc_heatmap_mnist.png}\\[2pt]
+\includegraphics[width=0.98\textwidth]{figures/fig_acc_heatmap_cifar10.png}
 \caption{The complete factorial: ACC for every descriptor and every photometric condition, averaged over the
 four clustering back-ends. The left eight columns are the strictly increasing maps of Theorem~\ref{Thm1}; the
 last three are the negative controls.}
