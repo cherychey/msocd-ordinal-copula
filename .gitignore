@@ -36,6 +36,7 @@ notebooks/.ipynb_checkpoints/
 # demand rather than committing a 2 MB zip of the figures
 paper/overleaf/
 paper/overleaf.zip
+paper/overleaf-preview.pdf
 
 # Locally installed portable Git (helper for machines without git); never commit
 tools/
