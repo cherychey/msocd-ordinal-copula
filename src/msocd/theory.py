@@ -194,12 +194,18 @@ def invariance_deviations(extract, X: np.ndarray, maps: dict, *,
     Z0 = np.asarray(extract(X), dtype=np.float64)
     out: dict[str, dict[str, float]] = {}
     for name, fn in maps.items():
-        Xd = fn(X)
+        Xd = np.asarray(fn(X))
         if quantise:
             u = Xd.astype(np.float64)
-            scale = 255.0 if X.dtype == np.uint8 else 1.0
-            Xd = np.clip(np.rint(u * scale), 0, 255).astype(np.uint8) \
-                if X.dtype == np.uint8 else u
+            if X.dtype == np.uint8:
+                # Accept maps that return either the unit interval or the
+                # 0..255 scale; the previous version scaled by the *input* dtype
+                # unconditionally, which saturated every 0..255 map to white.
+                if u.size and float(np.nanmax(u)) <= 1.0 + 1e-9:
+                    u = u * 255.0
+                Xd = np.clip(np.rint(u), 0, 255).astype(np.uint8)
+            else:
+                Xd = u
         Z1 = np.asarray(extract(Xd), dtype=np.float64)
         dev = np.abs(Z1 - Z0)
         out[name] = {

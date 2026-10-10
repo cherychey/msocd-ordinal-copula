@@ -963,12 +963,14 @@ invalidate a claim.
 The complete code, the generated tables, the figures and the seeds are provided in the public repository
 \url{https://github.com/cherychey/msocd-ordinal-copula} (the URL is the one registered for this manuscript; the
 repository is public and contains a \texttt{README} with a single-command reproduction path). The repository
-contains the \texttt{msocd} Python package, the experiment drivers for every table, the unit test suite
-(114 tests, covering the invariance theorem, the stability chain, the tie-free reversal identity, the clustering
-back-ends and the baselines), the scripts that download MNIST and CIFAR-10, the script that regenerates the
-macros used in this text, and the figure script. Reproducing Section~\ref{Sec6} end to end requires only
-\texttt{python experiments/run\_all.py} followed by \texttt{python scripts/make\_figures.py} and
-\texttt{python scripts/make\_macros.py}. The environment recorded with the tables is Python \pyVersion{} with
+contains the \texttt{msocd} Python package, the experiment drivers for every table, a suite of
+\unitTests{} unit tests (covering the invariance theorem, the stability chain, the tie-free reversal identity,
+the clustering back-ends and the baselines), seven annotated Jupyter notebooks that walk from the descriptor
+definition to the reproduction of every figure, the scripts that download MNIST and CIFAR-10, the script that
+regenerates the macros used in this text, and the figure script. Reproducing Section~\ref{Sec6} end to end
+requires only \texttt{python experiments/run\_all.py} followed by \texttt{python scripts/make\_figures.py} and
+\texttt{python scripts/make\_macros.py}; the notebooks can be run headlessly with
+\texttt{python scripts/run\_notebooks.py}. The environment recorded with the tables is Python \pyVersion{} with
 NumPy \numpyVersion{}, SciPy, scikit-learn \sklearnVersion{}, scikit-image \skimageVersion{} and pandas
 \pandasVersion{}; no GPU is used and every experiment in the paper runs on a single workstation CPU.
 

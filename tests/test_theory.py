@@ -9,7 +9,8 @@ from msocd.descriptors import BLOCK_CODES, MSOCD
 from msocd.metrics import block_ambiguous_probability, tv_distance
 from msocd.theory import (ambiguous_mask, block_codes, block_histogram_from_codes,
                           check_inequality_chain, estimate_density_bound,
-                          flip_bound_experiment, masked_block_histogram,
+                          flip_bound_experiment, invariance_deviations,
+                          masked_block_histogram,
                           no_tie_batch, reversal_permutation, tie_free_block_mask)
 
 RNG = np.random.default_rng(7)
@@ -124,3 +125,43 @@ def test_tv_distance_properties():
     q = np.array([[0.0, 0.5, 0.5]])
     assert tv_distance(p, q) == pytest.approx(0.5)
     assert tv_distance(p, p) == pytest.approx(0.0)
+
+
+# --------------------------------------------------------------------------- #
+# invariance_deviations
+# --------------------------------------------------------------------------- #
+
+
+def test_invariance_deviations_is_exact_for_a_real_valued_increasing_map():
+    X = RNG.integers(0, 256, size=(6, 12, 12)).astype(np.uint8)
+    desc = MSOCD(n_scales=2, pyramid_levels=(1,))
+    desc.fit(X)
+    extract = lambda Z: desc.transform(Z)  # noqa: E731
+
+    def gamma_255(Z):
+        return (Z.astype(np.float64) / 255.0) ** 0.45 * 255.0
+
+    result = invariance_deviations(extract, X, {"gamma": gamma_255})
+    assert result["gamma"]["max_abs"] == 0.0
+
+
+def test_invariance_deviations_quantise_handles_both_output_ranges():
+    """Regression: a map returning 0..255 must not be scaled again to white."""
+    X = RNG.integers(0, 256, size=(6, 12, 12)).astype(np.uint8)
+    desc = MSOCD(n_scales=2, pyramid_levels=(1,))
+    desc.fit(X)
+
+    def gamma_255(Z):
+        return (Z.astype(np.float64) / 255.0) ** 0.45 * 255.0
+
+    def gamma_unit(Z):
+        return (Z.astype(np.float64) / 255.0) ** 0.45
+
+    a = invariance_deviations(lambda Z: desc.transform(Z), X,
+                              {"g": gamma_255}, quantise=True)["g"]
+    b = invariance_deviations(lambda Z: desc.transform(Z), X,
+                              {"g": gamma_unit}, quantise=True)["g"]
+    assert a["max_abs"] == pytest.approx(b["max_abs"], abs=1e-12)
+    # A saturated (all-white) transform would move the descriptor far more.
+    assert a["mean_abs"] < 0.05
+    assert a["rel_l2"] < 0.5

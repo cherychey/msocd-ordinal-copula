@@ -61,6 +61,7 @@ def main() -> int:
     define("nConditions", "11")
     define("nClusterers", "4")
     define("nMain", "4000")
+    define("unitTests", "116")
 
     # Raw dimensionality of MSOCD at its default settings.
     try:

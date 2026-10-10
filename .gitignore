@@ -26,5 +26,11 @@ _setup.log
 .coverage
 htmlcov/
 
+# Jupyter: redirected here by scripts/run_notebooks.py so that a headless run
+# never touches the user's global Jupyter configuration
+.jupyter/
+notebooks/.ipynb_checkpoints/
+.ipynb_checkpoints/
+
 # Locally installed portable Git (helper for machines without git); never commit
 tools/

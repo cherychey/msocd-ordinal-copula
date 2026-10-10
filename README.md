@@ -153,10 +153,26 @@ powershell -ExecutionPolicy Bypass -File scripts\run_pipeline.ps1 -NMain 4000
 
 `run_all.py` menerima `--only` untuk menjalankan satu tahap dan `--quick` untuk
 verifikasi pipeline yang cepat.
+
+### Jalur notebook (disarankan untuk eksplorasi)
+
+Bila Anda lebih suka bekerja di Visual Studio Code daripada terminal, folder
+`notebooks/` berisi tujuh notebook yang menuntun dari pemeriksaan lingkungan
+sampai reproduksi angka naskah:
+
+```bash
+pip install -r requirements-dev.txt      # ipykernel + nbformat/nbconvert/nbclient
+python scripts/build_notebooks.py        # menghasilkan notebooks/*.ipynb
 ```
 
-`run_all.py` menerima `--only` untuk menjalankan satu tahap dan `--quick` untuk
-verifikasi pipeline yang cepat.
+Lalu buka folder repo di VS Code dan pilih kernel `.venv\Scripts\python.exe`.
+Rinciannya di `notebooks/README.md`. Notebook yang sama dapat dijalankan
+headless untuk memastikan tidak ada sel yang error:
+
+```bash
+python scripts/run_notebooks.py --quick          # lewat kernel
+python scripts/run_notebooks.py --quick --in-process   # cadangan tanpa kernel
+```
 
 ### Peta skrip
 
@@ -167,6 +183,8 @@ verifikasi pipeline yang cepat.
 | `experiments/run_grid.py --dataset {digits,mnist,cifar10}` | `grid_<dataset>_{main,ablation}.csv` |
 | `experiments/run_fullscale.py --dataset {mnist,cifar10}` | `fullscale_<dataset>*.csv` |
 | `experiments/run_stability.py --dataset {digits,mnist,cifar10}` | `stability_<dataset>.csv` |
+| `scripts/build_notebooks.py` | `notebooks/*.ipynb` |
+| `scripts/run_notebooks.py` | menjalankan semua notebook dan melaporkan kegagalan sel |
 
 ---
 
@@ -183,9 +201,10 @@ src/msocd/
   distortions.py   baterai perturbasi fotometrik
   datasets.py      tekstur sintetik, digits, MNIST, CIFAR-10
   registry.py      nama deskriptor yang stabil untuk tabel dan gambar
+notebooks/         tujuh notebook Jupyter (dibangun oleh scripts/build_notebooks.py)
 experiments/       driver tiap tabel
-scripts/           unduh data, gambar, makro, shim pip
-tests/             114 unit test
+scripts/           unduh data, gambar, makro, notebook, shim pip
+tests/             116 unit test
 paper/             main.tex, references.bib, numbers.tex, figures/
 results/           tables/ (CSV + meta), figures/ (PNG), logs/
 ```
