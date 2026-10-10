@@ -1,0 +1,9 @@
+# Runtime dependencies of the msocd package and the experiment drivers.
+# Versions are the lower bounds actually exercised; the exact versions used to
+# produce the paper are recorded in results/tables/*.meta.json.
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+scikit-image>=0.22
+matplotlib>=3.8
+pandas>=2.0

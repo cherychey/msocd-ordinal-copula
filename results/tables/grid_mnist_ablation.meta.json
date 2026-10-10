@@ -1,0 +1,56 @@
+{
+  "dataset": "mnist[n=3995]",
+  "n": 3995,
+  "image_shape": [
+    28,
+    28
+  ],
+  "k": 10,
+  "descriptors": [
+    "msocd",
+    "msocd_global",
+    "msocd_pyr12",
+    "msocd_bop",
+    "msocd_exc",
+    "msocd_rac",
+    "msocd_noent",
+    "msocd_k1",
+    "msocd_k2",
+    "msocd_k4"
+  ],
+  "conditions": [
+    "identity",
+    "gamma_0.45",
+    "per_image_gamma"
+  ],
+  "clusterers": [
+    "kmeans"
+  ],
+  "embedding": {
+    "n_components": 50,
+    "whiten": true,
+    "standardize": true
+  },
+  "seed": 20260101,
+  "distortion_seed": 0,
+  "wall_seconds": 48.5244668,
+  "environment": {
+    "python": "3.12.14",
+    "executable": "C:\\Users\\ahaku\\Downloads\\MSOCD-Ordinal-Copula-Descriptor\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "cpu_count": 16,
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "sklearn": "1.9.1",
+      "skimage": "0.26.0",
+      "matplotlib": "3.11.2",
+      "pandas": "3.0.6",
+      "msocd": "1.0.0"
+    },
+    "git_revision": "unknown",
+    "timestamp": "2026-10-10T16:57:15+0700"
+  }
+}

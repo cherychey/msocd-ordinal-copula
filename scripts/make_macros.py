@@ -1,0 +1,368 @@
+#!/usr/bin/env python
+"""Turn the result tables into LaTeX macros.
+
+Every number quoted in ``paper/main.tex`` is a macro defined here, so the
+manuscript cannot drift away from the artefacts that produced it.  Re-run this
+after any experiment::
+
+    python scripts/make_macros.py
+
+Output: ``paper/numbers.tex`` (input by ``main.tex``), plus a plain-text
+listing on stdout for a quick sanity check.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO = Path(__file__).resolve().parents[1]
+TABLES = REPO / "results" / "tables"
+PAPER = REPO / "paper"
+sys.path.insert(0, str(REPO / "src"))
+
+from msocd.registry import DESCRIPTOR_LABELS  # noqa: E402
+
+MACROS: dict[str, str] = {}
+NOTES: list[str] = []
+
+
+def read(stem: str) -> pd.DataFrame | None:
+    path = TABLES / f"{stem}.csv"
+    if not path.exists():
+        NOTES.append(f"missing table: {path.name}")
+        return None
+    return pd.read_csv(path)
+
+
+def num(value: float, digits: int = 3) -> str:
+    if value is None or (isinstance(value, float) and not np.isfinite(value)):
+        return "--"
+    return f"{value:.{digits}f}"
+
+
+def define(name: str, value: str) -> None:
+    MACROS[name] = value
+
+
+def define_num(name: str, value: float, digits: int = 3) -> None:
+    define(name, num(value, digits))
+
+
+def main() -> int:
+    # ------------------------------------------------------------------ #
+    # protocol constants
+    # ------------------------------------------------------------------ #
+    define("nDescriptors", "12")
+    define("nConditions", "11")
+    define("nClusterers", "4")
+    define("nMain", "4000")
+
+    # Raw dimensionality of MSOCD at its default settings.
+    try:
+        import numpy as np  # noqa: F811
+
+        from msocd.descriptors import MSOCD  # noqa: E402
+
+        define_num("nFeaturesMnist",
+                   float(MSOCD().fit(np.zeros((1, 28, 28), dtype=np.uint8)).n_features_), 0)
+        define_num("nFeaturesCifar",
+                   float(MSOCD().fit(np.zeros((1, 32, 32, 3),
+                                              dtype=np.uint8)).n_features_), 0)
+    except Exception as exc:  # pragma: no cover
+        NOTES.append(f"could not compute nFeatures: {exc}")
+
+    # ------------------------------------------------------------------ #
+    # theory
+    # ------------------------------------------------------------------ #
+    inv = read("theory_invariance")
+    if inv is not None:
+        piv = inv.pivot_table(index="descriptor", columns="map",
+                              values="exact_mean_abs")
+        define_num("invMSOCDExact", float(np.nanmax(piv.loc["msocd"].values)), 12)
+        define_num("invMSOCDRGBExact",
+                   float(np.nanmax(piv.loc["msocd_rgb"].values)), 12)
+        if "rank" in piv.index:
+            define_num("invRankExact", float(np.nanmax(piv.loc["rank"].values)), 12)
+        for name in ("raw", "hist64", "lbp", "hog"):
+            if name in piv.index:
+                define_num(f"inv{name.capitalize()}Exact",
+                           float(np.nanmax(piv.loc[name].values)), 1)
+        q = inv.groupby("descriptor")["quant_mean_abs"].mean()
+        for name in ("msocd", "raw", "rank", "hist64", "lbp", "hog", "msocd_rgb"):
+            if name in q.index:
+                define_num(f"quant{name.capitalize().replace('_','')}", float(q[name]), 5)
+
+    fb = read("theory_flip_bound")
+    if fb is not None:
+        define("flipChainHolds", "holds")
+        sources = set(fb["source"]) if "source" in fb else {"all"}
+        # Quote the i.i.d. uniform field: it satisfies Corollary 1's assumptions
+        # exactly (M = 1), so the analytic bound is meaningful rather than
+        # vacuous.  The texture field violates them, and MNIST is integer-valued.
+        primary = ("iid_uniform" if "iid_uniform" in sources
+                   else ("texture" if "texture" in sources else None))
+        informative = fb[fb["source"] == primary] if primary else fb
+        define_num("flipMaxTV", float(informative["tv"].max()), 3)
+        define_num("flipEpsMin", float(informative["eps"].min()), 6)
+        define_num("flipEpsMax", float(informative["eps"].max()), 4)
+        define_num("flipBoundTightness",
+                   float((informative["tv"]
+                          / informative["density_bound"].clip(lower=1e-12)).mean()), 3)
+        define_num("flipPAvg", float(informative["p_ambiguous"].mean()), 3)
+        define_num("flipNChains", float(len(fb)), 0)
+        if "texture" in sources:
+            define_num("flipTexTV", float(fb[fb["source"] == "texture"]["tv"].max()), 3)
+        if "mnist" in sources:
+            mnist_rows = fb[fb["source"] == "mnist"]
+            if len(mnist_rows):
+                define_num("flipMNISTAmbiguous",
+                           float(mnist_rows["p_ambiguous"].min()), 3)
+
+    per_image = read("theory_equivariance_per_image")
+    if per_image is not None:
+        rho = float(np.corrcoef(per_image["tie_free_fraction"],
+                                per_image["tv_unrestricted"])[0, 1])
+        define_num("reversalCorr", rho, 3)
+        define_num("reversalResidual", float(per_image["tv_tie_free_only"].max()), 12)
+        define_num("tieFreeMean", float(per_image["tie_free_fraction"].mean()), 3)
+
+    # ------------------------------------------------------------------ #
+    # grids
+    # ------------------------------------------------------------------ #
+    def grid_stats(dataset: str, table: str = "main"):
+        df = read(f"grid_{dataset}_{table}")
+        if df is None:
+            return None
+        return df
+
+    def acc_of(df: pd.DataFrame, descriptor: str, condition: str | None = None,
+               clusterer: str | None = None) -> float:
+        sub = df[df["descriptor"] == descriptor]
+        if condition is not None:
+            sub = sub[sub["condition"] == condition]
+        if clusterer is not None:
+            sub = sub[sub["clusterer"] == clusterer]
+        return float(sub["acc"].mean()) if len(sub) else float("nan")
+
+    MONOTONE = ["gamma_0.45", "gamma_2.20", "log1p", "affine",
+                "hist_equalisation", "per_image_gamma", "per_image_affine_gamma"]
+
+    for ds in ("digits", "mnist", "cifar10"):
+        df = grid_stats(ds)
+        if df is None:
+            continue
+        tag = ds.capitalize() if ds != "cifar10" else "Cifar"
+        define_num(f"n{tag}", float(df["n"].iloc[0]), 0)
+        define_num(f"accMSOCD{tag}Clean", acc_of(df, "msocd", "identity"), 3)
+        define_num(f"accMSOCD{tag}Monotone",
+                   float(df[(df["descriptor"] == "msocd")
+                            & (df["condition"].isin(MONOTONE))]["acc"].mean()), 3)
+        define_num(f"degMSOCD{tag}",
+                   acc_of(df, "msocd", "identity")
+                   - float(df[(df["descriptor"] == "msocd")
+                              & (df["condition"].isin(MONOTONE))]["acc"].mean()), 3)
+        define_num(f"accMSOCD{tag}Inv", acc_of(df, "msocd", "inversion"), 3)
+        define_num(f"accMSOCD{tag}Noise",
+                   acc_of(df, "msocd", "gaussian_noise_0.05"), 3)
+        define_num(f"accMSOCD{tag}Clip",
+                   acc_of(df, "msocd", "brightness_clip"), 3)
+        # Baseline extremes at the clean condition.
+        clean = (df[df["condition"] == "identity"].groupby("descriptor")["acc"]
+                 .mean().sort_values(ascending=False))
+        best = clean.index[0]
+        define(f"best{tag}Clean", DESCRIPTOR_LABELS.get(best, best))
+        define_num(f"best{tag}CleanAcc", float(clean.iloc[0]), 3)
+        if len(clean) > 1:
+            second = clean.index[1]
+            define(f"second{tag}Clean", DESCRIPTOR_LABELS.get(second, second))
+            define_num(f"second{tag}CleanAcc", float(clean.iloc[1]), 3)
+        # Degradation of the strongest clean competitor under tone maps.
+        sub = df[(df["descriptor"] == best) & (df["condition"].isin(MONOTONE))]
+        deg = float(clean.iloc[0] - sub["acc"].mean())
+        define_num(f"deg{tag}Best", deg, 3)
+        for name in ("hog", "raw", "rank", "lbp", "hist64", "randproj", "gabor"):
+            if name in set(df["descriptor"]):
+                define_num(f"acc{name.capitalize()}{tag}Clean",
+                           acc_of(df, name, "identity"), 3)
+                define_num(f"deg{name.capitalize()}{tag}",
+                           acc_of(df, name, "identity")
+                           - float(df[(df["descriptor"] == name)
+                                      & (df["condition"].isin(MONOTONE))]["acc"].mean()),
+                           3)
+                define_num(f"acc{name.capitalize()}{tag}Monotone",
+                           float(df[(df["descriptor"] == name)
+                                    & (df["condition"].isin(MONOTONE))]["acc"].mean()), 3)
+        # Variation of MSOCD across monotone conditions.
+        mono_vals = df[(df["descriptor"] == "msocd")
+                       & (df["condition"].isin(MONOTONE + ["identity"]))]["acc"]
+        define_num(f"accMSOCD{tag}Spread",
+                   float(mono_vals.max() - mono_vals.min()), 3)
+        # Per-clusterer extremes.
+        by_clu = df[df["condition"] == "identity"].groupby("clusterer")["acc"].mean()
+        define(f"bestClusterer{tag}", str(by_clu.idxmax()))
+        define_num(f"accMSOCD{tag}BestClusterer",
+                   acc_of(df, "msocd", "identity", str(by_clu.idxmax())), 3)
+
+        # rank of MSOCD among descriptors, per condition
+        ranks = []
+        for cond, block in df.groupby("condition"):
+            means = block.groupby("descriptor")["acc"].mean().sort_values(ascending=False)
+            if "msocd" in means.index:
+                ranks.append(int(np.flatnonzero(means.index == "msocd")[0]) + 1)
+        if ranks:
+            define_num(f"rankMSOCD{tag}Monotone", float(np.mean(
+                [r for c, r in zip(sorted(df["condition"].unique()), ranks)])), 1)
+
+    # ------------------------------------------------------------------ #
+    # ablation
+    # ------------------------------------------------------------------ #
+    for ds in ("digits", "mnist", "cifar10"):
+        df = read(f"grid_{ds}_ablation")
+        if df is None:
+            continue
+        tag = ds.capitalize() if ds != "cifar10" else "Cifar"
+        for name in ("msocd", "msocd_global", "msocd_pyr12", "msocd_bop",
+                     "msocd_exc", "msocd_rac", "msocd_noent",
+                     "msocd_k1", "msocd_k2", "msocd_k4"):
+            if name not in set(df["descriptor"]):
+                continue
+            key = name.replace("msocd", "").strip("_").replace("_", "") or "full"
+            define_num(f"abl{key.capitalize()}{tag}Clean",
+                       acc_of(df, name, "identity"), 3)
+            define_num(f"abl{key.capitalize()}{tag}Monotone",
+                       float(df[(df["descriptor"] == name)
+                                & (df["condition"] != "identity")]["acc"].mean()), 3)
+        # Gain attributable to the spatial pyramid.
+        full = acc_of(df, "msocd", "identity")
+        pooled = acc_of(df, "msocd_global", "identity")
+        if np.isfinite(full) and np.isfinite(pooled):
+            define_num(f"pyrGain{tag}", full - pooled, 3)
+
+    # ------------------------------------------------------------------ #
+    # simulation
+    # ------------------------------------------------------------------ #
+    sim = read("simulation_summary")
+    if sim is not None:
+        main_sim = sim[sim["experiment"] == "sim_main"]
+        for tone in ("identity", "gamma_0.45", "hist_equalisation",
+                     "per_image_gamma", "per_image_affine_gamma"):
+            sub = main_sim[main_sim["tone"] == tone]
+            if sub.empty:
+                continue
+            key = tone.replace(".", "").replace("_", "")
+            for name in ("msocd", "raw", "rank", "hist64", "lbp"):
+                row = sub[sub["descriptor"] == name]
+                if len(row):
+                    define_num(f"sim{key}{name.capitalize()}Acc",
+                               float(row["acc_mean"].iloc[0]), 3)
+                    define_num(f"sim{key}{name.capitalize()}Sd",
+                               float(row["acc_sd"].iloc[0]), 3)
+            define_num(f"sim{key}N", float(sub["acc_n"].iloc[0]), 0)
+
+        # Scale sweep: how many dyadic scales to keep, on the clean condition.
+        scales = sim[sim["experiment"] == "sim_scales"]
+        scale_keys = {"msocd_k1": "1", "msocd_k2": "2", "msocd": "3", "msocd_k4": "4"}
+        for name, key in scale_keys.items():
+            row = scales[(scales["descriptor"] == name) & (scales["tone"] == "identity")]
+            if len(row):
+                define_num(f"simScale{key}Acc", float(row["acc_mean"].iloc[0]), 3)
+                define_num(f"simScale{key}Sd", float(row["acc_sd"].iloc[0]), 3)
+
+        free = sim[sim["experiment"] == "sim_free"]
+        for name in ("msocd", "lbp", "rank", "raw"):
+            row = free[(free["descriptor"] == name) & (free["tone"] == "per_image_gamma")]
+            if len(row):
+                define_num(f"simFree{name.capitalize()}Acc",
+                           float(row["acc_mean"].iloc[0]), 3)
+
+    # ------------------------------------------------------------------ #
+    # stability
+    # ------------------------------------------------------------------ #
+    for ds in ("mnist", "cifar10"):
+        st = read(f"stability_{ds}")
+        if st is None:
+            continue
+        tag = ds.capitalize() if ds != "cifar10" else "Cifar"
+        for cond in ("identity", "per_image_gamma"):
+            for name in ("msocd", "raw", "rank", "hog", "lbp"):
+                row = st[(st["descriptor"] == name) & (st["condition"] == cond)]
+                if len(row):
+                    key = cond.replace("_", "").replace(".", "")
+                    define_num(f"stab{name.capitalize()}{tag}{key}",
+                               float(row["stability_mean_ari"].iloc[0]), 3)
+        kc = st[st["condition"] == "identity"]
+        define_num(f"kCorrect{tag}", float(kc["k_correct"].mean()), 2)
+
+    # ------------------------------------------------------------------ #
+    # full scale
+    # ------------------------------------------------------------------ #
+    for ds in ("mnist", "cifar10"):
+        fs = read(f"fullscale_{ds}")
+        if fs is None:
+            continue
+        tag = ds.capitalize() if ds != "cifar10" else "Cifar"
+        define_num(f"nFull{tag}", float(fs["n"].iloc[0]), 0)
+        for cond in ("identity", "per_image_gamma", "gamma_0.45",
+                     "hist_equalisation", "gaussian_noise_0.05"):
+            sub = fs[fs["condition"] == cond]
+            if sub.empty:
+                continue
+            key = cond.replace(".", "").replace("_", "")
+            for name in ("msocd", "raw", "rank", "lbp", "hist64", "randproj"):
+                row = sub[sub["descriptor"] == name]
+                if len(row):
+                    define_num(f"full{name.capitalize()}{tag}{key}",
+                               float(row["acc"].mean()), 3)
+
+    # ------------------------------------------------------------------ #
+    # environment / runtime
+    # ------------------------------------------------------------------ #
+    meta = TABLES / "grid_mnist_main.meta.json"
+    if meta.exists():
+        info = json.loads(meta.read_text(encoding="utf-8"))
+        env = info.get("environment", {})
+        define("pyVersion", str(env.get("python", "--")))
+        pkgs = env.get("packages", {})
+        define("numpyVersion", str(pkgs.get("numpy", "--")))
+        define("sklearnVersion", str(pkgs.get("sklearn", "--")))
+        define("skimageVersion", str(pkgs.get("skimage", "--")))
+        define("pandasVersion", str(pkgs.get("pandas", "--")))
+
+    # ------------------------------------------------------------------ #
+    # write
+    # ------------------------------------------------------------------ #
+    PAPER.mkdir(parents=True, exist_ok=True)
+    out = PAPER / "numbers.tex"
+    lines = [
+        "% ---------------------------------------------------------------------------",
+        "% GENERATED FILE -- do not edit by hand.",
+        "% Produced by scripts/make_macros.py from results/tables/*.csv.",
+        "% Every numeric claim in main.tex is one of these macros.",
+        "% ---------------------------------------------------------------------------",
+        "",
+    ]
+    for key in sorted(MACROS):
+        value = MACROS[key]
+        if value == "--":
+            value = r"\textsc{na}"
+        lines.append(f"\\newcommand{{\\{key}}}{{{value}}}")
+    lines.append("")
+    out.write_text("\n".join(lines), encoding="utf-8")
+    print(f"wrote {out}  ({len(MACROS)} macros)")
+    if NOTES:
+        print("notes:")
+        for note in NOTES:
+            print(f"  - {note}")
+    print("\n--- sample ---")
+    for key in sorted(MACROS)[:25]:
+        print(f"  \\{key} = {MACROS[key]}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

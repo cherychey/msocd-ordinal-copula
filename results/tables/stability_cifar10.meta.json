@@ -1,0 +1,36 @@
+{
+  "args": {
+    "dataset": "cifar10",
+    "n": 4000,
+    "n_pairs": 20,
+    "k_max": 20,
+    "seed": 20260101,
+    "descriptors": [
+      "msocd",
+      "raw",
+      "rank",
+      "hist64",
+      "lbp",
+      "hog"
+    ]
+  },
+  "environment": {
+    "python": "3.12.14",
+    "executable": "C:\\Users\\ahaku\\Downloads\\MSOCD-Ordinal-Copula-Descriptor\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "cpu_count": 16,
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "sklearn": "1.9.1",
+      "skimage": "0.26.0",
+      "matplotlib": "3.11.2",
+      "pandas": "3.0.6",
+      "msocd": "1.0.0"
+    },
+    "git_revision": "unknown",
+    "timestamp": "2026-10-10T16:34:38+0700"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "part_a_rows": 42,
+  "part_b_checks": {
+    "iid_uniform/noise": {
+      "tv <= change_rate": true,
+      "change_rate <= p_ambiguous": true,
+      "p_ambiguous <= union_bound": true,
+      "all_assumption_free": true,
+      "union_bound <= density_bound (needs bounded density)": true
+    },
+    "iid_uniform/quantise": {
+      "tv <= change_rate": true,
+      "change_rate <= p_ambiguous": true,
+      "p_ambiguous <= union_bound": true,
+      "all_assumption_free": true,
+      "union_bound <= density_bound (needs bounded density)": true
+    },
+    "texture/noise": {
+      "tv <= change_rate": true,
+      "change_rate <= p_ambiguous": true,
+      "p_ambiguous <= union_bound": true,
+      "all_assumption_free": true,
+      "union_bound <= density_bound (needs bounded density)": false
+    },
+    "texture/quantise": {
+      "tv <= change_rate": true,
+      "change_rate <= p_ambiguous": true,
+      "p_ambiguous <= union_bound": true,
+      "all_assumption_free": true,
+      "union_bound <= density_bound (needs bounded density)": false
+    },
+    "mnist/noise": {
+      "tv <= change_rate": true,
+      "change_rate <= p_ambiguous": true,
+      "p_ambiguous <= union_bound": true,
+      "all_assumption_free": true,
+      "union_bound <= density_bound (needs bounded density)": false
+    },
+    "mnist/quantise": {
+      "tv <= change_rate": true,
+      "change_rate <= p_ambiguous": true,
+      "p_ambiguous <= union_bound": true,
+      "all_assumption_free": true,
+      "union_bound <= density_bound (needs bounded density)": false
+    }
+  },
+  "part_c": [
+    {
+      "case": "mnist_8bit",
+      "scale": 1,
+      "bop_reversal_err": 0.9026063100137174,
+      "exc_reversal_err": 0.9230769230769231,
+      "rac_invariance_err": 0.09532826019400709,
+      "ent_invariance_err": 0.032294914004209696
+    },
+    {
+      "case": "mnist_8bit",
+      "scale": 2,
+      "bop_reversal_err": 0.8579881656804734,
+      "exc_reversal_err": 0.9097222222222222,
+      "rac_invariance_err": 0.2884376249107574,
+      "ent_invariance_err": 0.06284975814581062
+    },
+    {
+      "case": "mnist_8bit",
+      "scale": 4,
+      "bop_reversal_err": 0.9166666666666666,
+      "exc_reversal_err": 0.96,
+      "rac_invariance_err": 0.7183333333333333,
+      "ent_invariance_err": 0.13203512729237932
+    },
+    {
+      "case": "tie_free_synthetic",
+      "scale": 1,
+      "bop_reversal_err": 0.0,
+      "exc_reversal_err": 0.0,
+      "rac_invariance_err": 5.551115123125783e-17,
+      "ent_invariance_err": 3.3306690738754696e-16
+    },
+    {
+      "case": "tie_free_synthetic",
+      "scale": 2,
+      "bop_reversal_err": 0.0,
+      "exc_reversal_err": 0.0,
+      "rac_invariance_err": 9.020562075079397e-17,
+      "ent_invariance_err": 3.3306690738754696e-16
+    },
+    {
+      "case": "tie_free_synthetic",
+      "scale": 4,
+      "bop_reversal_err": 0.0,
+      "exc_reversal_err": 0.0,
+      "rac_invariance_err": 1.6653345369377348e-16,
+      "ent_invariance_err": 3.3306690738754696e-16
+    }
+  ],
+  "part_c_tie_free_tv_correlation": -0.8621217914761753,
+  "environment": {
+    "python": "3.12.14",
+    "executable": "C:\\Users\\ahaku\\Downloads\\MSOCD-Ordinal-Copula-Descriptor\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "cpu_count": 16,
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "sklearn": "1.9.1",
+      "skimage": "0.26.0",
+      "matplotlib": "3.11.2",
+      "pandas": "3.0.6",
+      "msocd": "1.0.0"
+    },
+    "git_revision": "unknown",
+    "timestamp": "2026-10-10T15:49:40+0700"
+  }
+}

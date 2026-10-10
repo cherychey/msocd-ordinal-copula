@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying study, please cite it as below."
+title: "MSOCD: Multi-Scale Ordinal-Copula Descriptor"
+abstract: >-
+  A training-free image descriptor built only from ordinal (rank) statistics of
+  local intensity patterns, evaluated over a dyadic scale family and a spatial
+  pyramid. It is exactly invariant to every strictly increasing tone map, a
+  property proved and verified numerically, and is evaluated for clustering on a
+  controlled simulation, a small handwritten-digit benchmark, and the complete
+  MNIST and CIFAR-10 datasets.
+authors:
+  - family-names: Husain
+    given-names: Husty Serviana
+    email: serviana@upi.edu
+    affiliation: "Department of Mathematics Education, Universitas Pendidikan Indonesia"
+  - family-names: Wijayanti
+    given-names: Utari
+    affiliation: "Department of Mathematics Education, Universitas Pendidikan Indonesia"
+  - family-names: Agustina
+    given-names: Fitriani
+    affiliation: "Department of Mathematics Education, Universitas Pendidikan Indonesia"
+version: 1.0.0
+date-released: "2026-01-01"
+license: MIT
+repository-code: "https://github.com/cherychey/msocd-ordinal-copula"
+keywords:
+  - ordinal patterns
+  - permutation entropy
+  - rank statistics
+  - copula
+  - invariance
+  - clustering
+  - MNIST
+  - CIFAR-10
+  - reproducibility

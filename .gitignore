@@ -1,0 +1,30 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data: downloaded, never committed (see scripts/download_data.py)
+data/raw/
+data/processed/
+
+# Large run artefacts: the CSVs and figures are committed, logs are not
+results/logs/
+*.log
+
+# Scratch
+.tmp/
+_setup.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Locally installed portable Git (helper for machines without git); never commit
+tools/
