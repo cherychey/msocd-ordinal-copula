@@ -38,7 +38,7 @@ from msocd.utils import Timer  # noqa: E402
 
 DESCRIPTORS = ("msocd", "raw", "rank", "hist64", "randproj", "gabor", "lbp", "hog")
 CONDITIONS = ("identity", "per_image_gamma")
-EMBED = EmbeddingConfig(n_components=50, whiten=True)
+EMBED = EmbeddingConfig(n_components=50, whiten=False)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -110,7 +110,11 @@ def main(argv: list[str] | None = None) -> int:
     frame = pd.DataFrame(rows)
     stem = f"stability_{args.dataset}"
     frame.to_csv(TABLES_DIR / f"{stem}.csv", index=False)
-    save_json({"args": vars(args), "environment": environment_info()},
+    # Record the embedding as well as the CLI arguments: the whitening flag is
+    # the one protocol detail that silently differed between drivers once, and
+    # scripts/verify_results.py now checks it across every table.
+    save_json({"args": vars(args), "embedding": EMBED.__dict__,
+               "environment": environment_info()},
               TABLES_DIR / f"{stem}.meta.json")
     print(f"\nwrote {TABLES_DIR / (stem + '.csv')}")
     print(frame[["descriptor", "condition", "stability_mean_ari",

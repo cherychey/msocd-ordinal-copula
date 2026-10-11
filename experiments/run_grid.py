@@ -82,6 +82,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="stratified subsample size (ignored for digits)")
     ap.add_argument("--seed", type=int, default=20260101)
     ap.add_argument("--embed-dim", type=int, default=50)
+    ap.add_argument("--whiten", action="store_true",
+                    help="PCA whitening. Off by default: the pilot study in "
+                         "Section 5.4 of the paper found it costs MSOCD about "
+                         "0.06 ACC on MNIST and helps no descriptor.")
     ap.add_argument("--log-every", type=int, default=20,
                     help="print progress every this many descriptors x conditions")
     ap.add_argument("--feature-chunk", type=int, default=1000,
@@ -120,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.clusterers:
         clusterers = tuple(args.clusterers)
 
-    embedding = EmbeddingConfig(n_components=args.embed_dim, whiten=True)
+    embedding = EmbeddingConfig(n_components=args.embed_dim, whiten=args.whiten)
     print(f"grid: {len(descriptors)} descriptors x {len(conditions)} conditions "
           f"x {len(clusterers)} clusterers = "
           f"{len(descriptors) * len(conditions) * len(clusterers)} fits")

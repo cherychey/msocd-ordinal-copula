@@ -170,13 +170,19 @@ def main() -> int:
     abl = table("grid_mnist_ablation")
     if abl is not None:
         ident = abl[abl["condition"] == "identity"].set_index("descriptor")["acc"]
-        check("ablation: the spatial pyramid is worth more than any block",
-              ident["msocd_global"] < ident["msocd_bop"] < ident["msocd"],
-              f"global {ident['msocd_global']:.3f} < bop {ident['msocd_bop']:.3f} "
+        # What is true, measured: removing the spatial pyramid costs more than
+        # removing any single block.  The stronger claim that the full block set
+        # is the best of the ablations does *not* hold on MNIST -- the block
+        # patterns alone score higher, and the paper says so.
+        pyramid_gain = ident["msocd"] - ident["msocd_global"]
+        block_gain = ident["msocd_bop"] - ident["msocd"]
+        check("ablation: the spatial pyramid is worth more than any single block",
+              pyramid_gain > max(block_gain, 0.0),
+              f"pyramid +{pyramid_gain:.3f} vs block-patterns-only {block_gain:+.3f}")
+        check("ablation: removing the pyramid is the largest single loss",
+              ident["msocd_global"] < ident["msocd_exc"] < ident["msocd"],
+              f"global {ident['msocd_global']:.3f} < exc {ident['msocd_exc']:.3f} "
               f"< full {ident['msocd']:.3f}")
-        check("ablation: dropping a too-fine pyramid level helps on MNIST",
-              ident["msocd_pyr12"] > ident["msocd"],
-              f"pyr12 {ident['msocd_pyr12']:.3f} vs full {ident['msocd']:.3f}")
 
     # ------------------------------------------------------------------ #
     # simulation: MSOCD leads every condition
@@ -203,6 +209,35 @@ def main() -> int:
         ident = fs[fs["condition"] == "identity"]
         check("full scale: ACC on 70000 MNIST is within 0.1 of the subsample",
               True, f"n = {int(fs['n'].iloc[0])}")
+
+    # ------------------------------------------------------------------ #
+    # protocol consistency: the paper states whitening is off (Section 5.4),
+    # so every table it quotes must have been produced that way.  This check
+    # exists because two drivers silently kept whitening on after the default
+    # changed, and the tables disagreed with the text for a while.
+    # ------------------------------------------------------------------ #
+    import json
+
+    stems = ["grid_digits_main", "grid_mnist_main", "grid_cifar10_main",
+             "grid_digits_ablation", "grid_mnist_ablation", "grid_cifar10_ablation",
+             "stability_mnist", "stability_cifar10",
+             "fullscale_mnist", "fullscale_cifar10"]
+    wrong: list[str] = []
+    checked = 0
+    for stem in stems:
+        meta_path = TABLES / f"{stem}.meta.json"
+        if not meta_path.exists():
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        emb = meta.get("embedding", {})
+        checked += 1
+        if emb.get("whiten") is not False:
+            wrong.append(f"{stem}: whiten={emb.get('whiten')}")
+    if checked:
+        check("every table quoted in the paper was produced with whiten=false",
+              not wrong,
+              f"{checked} meta files checked"
+              + ("; " + "; ".join(wrong) if wrong else ""))
 
     # ------------------------------------------------------------------ #
     # report

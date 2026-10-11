@@ -214,20 +214,27 @@ def main() -> int:
                    acc_of(df, "msocd", "gaussian_noise_0.05"), 3)
         define_num(f"accMSOCD{tag}Clip",
                    acc_of(df, "msocd", "brightness_clip"), 3)
-        # Baseline extremes at the clean condition.
-        clean = (df[df["condition"] == "identity"].groupby("descriptor")["acc"]
-                 .mean().sort_values(ascending=False))
-        best = clean.index[0]
-        define(f"best{tag}Clean", DESCRIPTOR_LABELS.get(best, best))
-        define_num(f"best{tag}CleanAcc", float(clean.iloc[0]), 3)
-        if len(clean) > 1:
-            second = clean.index[1]
-            define(f"second{tag}Clean", DESCRIPTOR_LABELS.get(second, second))
-            define_num(f"second{tag}CleanAcc", float(clean.iloc[1]), 3)
-        # Degradation of the strongest clean competitor under tone maps.
-        sub = df[(df["descriptor"] == best) & (df["condition"].isin(MONOTONE))]
-        deg = float(clean.iloc[0] - sub["acc"].mean())
-        define_num(f"deg{tag}Best", deg, 3)
+        # Baseline extremes at the clean condition.  "best competitor" means the
+        # best descriptor that is *not* MSOCD: on CIFAR-10 MSOCD now leads, and
+        # naming it as its own strongest competitor would be circular.
+        clean_all = (df[df["condition"] == "identity"].groupby("descriptor")["acc"]
+                     .mean().sort_values(ascending=False))
+        clean = clean_all.drop(index=[d for d in ("msocd",) if d in clean_all.index])
+        if len(clean):
+            best = clean.index[0]
+            define(f"best{tag}Clean", DESCRIPTOR_LABELS.get(best, best))
+            define_num(f"best{tag}CleanAcc", float(clean.iloc[0]), 3)
+            if len(clean) > 1:
+                second = clean.index[1]
+                define(f"second{tag}Clean", DESCRIPTOR_LABELS.get(second, second))
+                define_num(f"second{tag}CleanAcc", float(clean.iloc[1]), 3)
+            # Degradation of the strongest clean competitor under tone maps.
+            sub = df[(df["descriptor"] == best) & (df["condition"].isin(MONOTONE))]
+            define_num(f"deg{tag}Best", float(clean.iloc[0] - sub["acc"].mean()), 3)
+        # Where MSOCD itself ranks among all descriptors on clean data.
+        if "msocd" in clean_all.index:
+            rank = int(np.flatnonzero(clean_all.index == "msocd")[0]) + 1
+            define_num(f"rankMSOCD{tag}Clean", float(rank), 0)
         for name in ("hog", "raw", "rank", "lbp", "hist64", "randproj", "gabor"):
             if name in set(df["descriptor"]):
                 define_num(f"acc{name.capitalize()}{tag}Clean",
@@ -332,7 +339,7 @@ def main() -> int:
             continue
         tag = ds.capitalize() if ds != "cifar10" else "Cifar"
         for cond in ("identity", "per_image_gamma"):
-            for name in ("msocd", "raw", "rank", "hog", "lbp"):
+            for name in ("msocd", "raw", "rank", "hist64", "lbp", "hog"):
                 row = st[(st["descriptor"] == name) & (st["condition"] == cond)]
                 if len(row):
                     key = cond.replace("_", "").replace(".", "")
@@ -340,6 +347,11 @@ def main() -> int:
                                float(row["stability_mean_ari"].iloc[0]), 3)
         kc = st[st["condition"] == "identity"]
         define_num(f"kCorrect{tag}", float(kc["k_correct"].mean()), 2)
+        # The value the silhouette criterion actually picks for MSOCD, quoted in
+        # Section 6.6 as an example of how badly the criterion fails here.
+        row = st[(st["descriptor"] == "msocd") & (st["condition"] == "identity")]
+        if len(row):
+            define_num(f"kSelMsocd{tag}", float(row["k_selected"].iloc[0]), 0)
 
     # ------------------------------------------------------------------ #
     # full scale

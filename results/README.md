@@ -38,9 +38,15 @@ membukanya tanpa menjalankan eksperimen apa pun. Folder `logs/` tidak di-commit.
 | `fullscale_mnist_confirm.csv` | 8 | idem (k-means tepat + GMM) | Tabel 6 |
 | `fullscale_cifar10.csv` | 16 | `experiments/run_fullscale.py --dataset cifar10` | Tabel 6, `fig_fullscale_cifar10` |
 
-Setiap CSV punya pendamping `<nama>.meta.json` berisi protokolnya: ukuran sampel,
-bentuk citra, jumlah klaster, daftar deskriptor/kondisi/back-end, konfigurasi
-embedding, seed, waktu jalan, dan versi paket yang dipakai.
+Setiap CSV dari keluarga `grid_*`, `fullscale_*` dan `stability_*` punya pendamping
+`<nama>.meta.json` berisi protokolnya: ukuran sampel, bentuk citra, jumlah klaster,
+daftar deskriptor/kondisi/back-end, konfigurasi embedding, seed, waktu jalan, dan
+versi paket yang dipakai. Empat berkas `theory_*` berbagi satu `theory.meta.json`,
+dan tiga berkas simulasi berbagi `simulation.meta.json`.
+
+> **Periksa `embedding` di meta.json.** Berkas itu mencatat apakah PCA di-whitening.
+> Naskah Bagian 5.4 memakai `whiten: false`; tabel yang mencatat `true` dihasilkan
+> dengan protokol yang berbeda dan tidak boleh dicampur.
 
 ---
 

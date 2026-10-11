@@ -82,16 +82,20 @@ and the complete MNIST (\nMnist{} images) and CIFAR-10 (\nCifar{} images) datase
 governed by how much invariance a descriptor has built into it. In the controlled simulation, where the
 competing descriptors are not normalised, \msocd{} reaches ACC \simidentityMsocdAcc{} against
 \simidentityRankAcc{} for the rank baseline and \simidentityRawAcc{} for raw pixels, and it is the only descriptor
-whose accuracy is unchanged by the tone map. On CIFAR-10 it is the best or joint-best descriptor under every
-condition (\accMSOCDCifarClean{} on clean data). On MNIST it places second to HOG
-(\accMSOCDMnistClean{} against \accHogMnistClean{}), and the reason is instructive rather than damaging: HOG's
-L2-Hys block normalisation is itself an approximate invariance mechanism, so the benchmark rewards invariance in
-whatever form it is supplied. Descriptors with no such mechanism --- raw pixels, intensity histograms, local
-binary patterns --- degrade the most (\degRawMnist{}, \degHistMnist{} and \degLbpMnist{} ACC on MNIST). The
-residual movement of \msocd{} under a tone map is \accMSOCDMnistSpread{} at most, and it is attributable not to
-the map, to which the descriptor is exactly invariant by Theorem~1, but to 8-bit quantisation, which Theorem~2
-bounds and the simulation measures at $0.02$--$0.03$ in total variation. All code, data, seeds and the generated
-tables are public.
+whose accuracy is unchanged by the tone map. On CIFAR-10 it is the best descriptor under every condition
+(\accMSOCDCifarClean{} on clean data). On MNIST it trails HOG (\accMSOCDMnistClean{} against
+\accHogMnistClean{}), and the reason is instructive rather than damaging: HOG's L2-Hys block normalisation is
+itself an approximate invariance mechanism, so the benchmark rewards invariance in whatever form it is supplied.
+The descriptors with no such mechanism are the ones that pay, most visibly raw pixels (\degRawMnist{} ACC on
+MNIST); the intensity histogram and LBP are numerically stable only because their partitions are already poor
+(\accHistMnistClean{} and \accLbpMnistClean{} clean). The residual movement of \msocd{} under a tone map is
+\accMSOCDMnistSpread{} at most, and it is attributable not to the map, to which the descriptor is exactly
+invariant by Theorem~1, but to 8-bit quantisation, which Theorem~2 bounds and the simulation measures at
+$0.02$--$0.03$ in total variation. An ablation is reported in full, including the part that does not flatter the
+design: the spatial pyramid is the component that matters, but on greyscale digits the block permutation
+histogram alone scores \ablBopMnistClean{} against \ablFullMnistClean{} for the full descriptor, so the copula
+correlogram contributes less than its share of coordinates. All code, data, seeds and the generated tables are
+public.
 \end{abstract}
 
 \begin{keywords}
@@ -158,15 +162,15 @@ from the artefacts.
 
 The headline finding is a trade-off, and its shape is not the one we expected. On clean images the strongest
 competitor is \bestMnistClean{} on MNIST with ACC \bestMnistCleanAcc{} and \bestCifarClean{} on CIFAR-10 with ACC
-\bestCifarCleanAcc{}, and \msocd{} reaches \accMSOCDMnistClean{} and \accMSOCDCifarClean{} respectively: close on
-CIFAR-10, but behind on MNIST. What decides the ordering under a tone map is neither the accuracy on clean data
-nor the dimensionality, but \emph{how much invariance the descriptor has built in}. \msocd{} and the rank
-baseline have exact invariance and are the only ones that do not move; HOG has approximate invariance, because
-L2-Hys block normalisation removes most of a global tone map, and it holds up nearly as well; raw pixels,
-intensity histograms and local binary patterns have neither and lose most. The exact invariance of \msocd{} is
-therefore not a niche property --- it is the quantity the benchmark is implicitly rewarding, and supplying it by
-construction is one way to obtain it, at a cost on clean greyscale data that
-Section~\ref{Sec64} quantifies rather than conceals.
+\bestCifarCleanAcc{}, against \accMSOCDMnistClean{} and \accMSOCDCifarClean{} for \msocd{}: first on CIFAR-10,
+but only \rankMSOCDMnistClean{}th on MNIST. What decides the ordering under a tone map is neither the accuracy on clean data nor the
+dimensionality, but \emph{how much invariance the descriptor has built in}. \msocd{} and the rank baseline have
+exact invariance and are the only ones that do not move; HOG has approximate invariance, because L2-Hys block
+normalisation removes most of a global tone map, and it holds up nearly as well; raw pixels have neither and lose
+the most, while the intensity histogram and local binary patterns are stable only because their partitions are
+already poor. The exact invariance of \msocd{} is therefore not a niche property --- it is the quantity the
+benchmark is implicitly rewarding, and supplying it by construction is one way to obtain it, at a cost on clean
+greyscale data that Section~\ref{Sec64} quantifies rather than conceals.
 
 Section~\ref{Sec2} defines the descriptor, Section~\ref{Sec3} states and proves the theory,
 Section~\ref{Sec4} places it in the literature, Section~\ref{Sec5} fixes the protocol,
@@ -684,11 +688,11 @@ back-ends, runs in seconds, and the qualitative conclusions are already visible.
 \label{Sec64}
 
 Table~\ref{Tab3} gives the main factorial. On clean MNIST the ordering is unambiguous: HOG leads with
-\accHogMnistClean{}, followed by \msocd{} at \accMSOCDMnistClean{} and the random-projection control at
-\accRandprojMnistClean{}; raw pixels reach \accRawMnistClean{} and the rank baseline \accRankMnistClean{}, while
+\accHogMnistClean{}, well clear of the random-projection control at \accRandprojMnistClean{} and \msocd{} at
+\accMSOCDMnistClean{}; raw pixels reach \accRawMnistClean{} and the rank baseline \accRankMnistClean{}, while
 the intensity histogram and LBP are far behind at \accHistMnistClean{} and \accLbpMnistClean{}. On clean
-CIFAR-10 the ordering changes: \msocd{} is at \accMSOCDCifarClean{}, level with HOG at \accHogCifarClean{} and
-ahead of raw pixels at \accRawCifarClean{} and the rank baseline at \accRankCifarClean{}.
+CIFAR-10 the ordering changes and \msocd{} comes first, at \accMSOCDCifarClean{} against \accHogCifarClean{} for
+HOG, \accLbpCifarClean{} for LBP and \accRankCifarClean{} for the rank baseline.
 
 Under the strictly increasing tone maps the two benchmarks behave differently, and the difference is the most
 informative result in the paper. On CIFAR-10 nothing much moves: \msocd{} averages \accMSOCDCifarMonotone{}
@@ -703,7 +707,7 @@ side.
 The descriptors without an invariance mechanism are the ones that pay, but the picture is more interesting than a
 single ranking. Raw pixels lose \degRawMnist{} on MNIST, the largest loss of any descriptor. The intensity
 histogram and LBP are numerically stable there (\degHistMnist{} and \degLbpMnist{}) but at an accuracy level
-roughly a third of the others (\accHistMnistClean{} and \accLbpMnistClean{} clean), so a small change in their
+less than half of the others (\accHistMnistClean{} and \accLbpMnistClean{} clean), so a small change in their
 already-poor partition carries no information. Among the descriptors that actually work, \msocd{} improves
 slightly (\degMSOCDMnist{}), the rank baseline and HOG stay within \degRankMnist{} and \degHogMnist{}, and raw
 pixels are the only one that clearly suffers. On CIFAR-10 the whole comparison is flat: every descriptor's
@@ -769,41 +773,37 @@ structure that a global rank transform does not see.
 \subsection{Ablations: which part of the descriptor does the work}
 \label{Sec65}
 
-Table~\ref{Tab4} dismantles \msocd{}. The spatial pyramid is by far the most valuable component: removing it
-takes ACC on MNIST from \ablFullMnistClean{} down to \ablGlobalMnistClean{}, a loss of \pyrGainMnist{}, larger
-than the effect of any individual block. That single comparison is, to us, the most useful result in the paper
-for a reader who intends to reimplement the method: the obvious spatially pooled multi-scale ordinal histogram
-is beaten on MNIST by a plain global rank transform reduced by PCA, and the pyramid is what reverses that.
+Table~\ref{Tab4} dismantles \msocd{}, and it does not flatter the design. Two findings are robust and one is
+uncomfortable; we report all three.
 
-Of the three blocks, the block ordinal pattern histogram is the most informative on its own
-(\ablBopMnistClean{}), the exceedance profile follows (\ablExcMnistClean{}) and the rank autocorrelation is
-weakest (\ablRacMnistClean{}), which is expected: eight correlation coefficients per scale are a coarse summary
-compared with $24$ pattern probabilities per cell. The permutation entropy contributes little
-(\ablNoentMnistClean{} against \ablFullMnistClean{}), and we retain it only because it is one coordinate per
-scale. The number of scales has a mild optimum: one scale is insufficient (\ablKOneMnistClean{}), three is the
-default (\ablFullMnistClean{}) and four is no better (\ablKFourMnistClean{}).
+The robust finding is that the spatial pyramid is the component that matters. Removing it takes ACC on MNIST
+from \ablFullMnistClean{} to \ablGlobalMnistClean{}, a loss of \pyrGainMnist{}, larger than the effect of
+removing any individual block. For a reader who intends to reimplement the method this is the one comparison
+worth remembering: the obvious spatially pooled multi-scale ordinal histogram is beaten on MNIST by a plain
+global rank transform reduced by PCA, and it is the pyramid that reverses that. On CIFAR-10 the pyramid is
+roughly neutral (\ablFullCifarClean{} with it, \ablGlobalCifarClean{} without), so it costs nothing to keep.
 
-The row we did not expect to be interesting is the second one. Restricting the pyramid to levels $1+2$ raises ACC
-on clean MNIST from \ablFullMnistClean{} to \ablPyrOneTwoMnistClean{} --- the largest single improvement in the whole
-table, obtained by \emph{removing} coordinates. The reason is a resolution effect that the abstract design of
-Section~\ref{Sec22} does not expose. A level-4 cell of a $28\times28$ image is $7\times7$ pixels, which contains
-only $36$ blocks; a $24$-bin histogram estimated from $36$ samples is almost pure noise, and there are sixteen
-such cells per scale. Standardisation gives every coordinate equal weight before the PCA, so those $528$ noisy
-coordinates dilute the informative ones and dominate the leading components. On CIFAR-10, whose level-4 cells
-contain $49$ blocks, the same comparison goes the other way (\ablFullCifarClean{} for the full pyramid against
-\ablPyrOneTwoCifarClean{} for levels $1+2$), so there is no single setting that is best on both benchmarks.
+The uncomfortable finding is that the full block set is not the best one. Keeping only the block ordinal pattern
+histogram scores \ablBopMnistClean{} on clean MNIST, above the full descriptor at \ablFullMnistClean{}, and
+dropping only the permutation entropy scores \ablNoentMnistClean{}. The exceedance profile
+(\ablExcMnistClean{}) and the rank autocorrelation (\ablRacMnistClean{}) are individually weak, which the second
+of them should be: eight correlation coefficients per scale are a coarse summary next to $24$ pattern
+probabilities per cell. Read together, these rows say that on greyscale digits the term carrying the signal is
+the block permutation histogram, and that the copula correlogram --- the component the descriptor is named after
+--- contributes less than its share of coordinates. We would not claim otherwise. On CIFAR-10 the same
+comparison is close to a tie (\ablFullCifarClean{} against \ablBopCifarClean{}), so the extra blocks are at
+worst harmless on colour images, but they are not what makes the descriptor work.
 
-We keep the three-level default for every table in this paper rather than switching to the configuration that
-wins here, for a reason that is worth stating explicitly: choosing the pyramid depth per dataset would be tuning
-on the benchmark, and none of the competing descriptors has been tuned either. The honest summary is that the
-default is a compromise, that the ablation identifies a clear and simple improvement (require a cell to contain at
-least a few dozen blocks before its histogram is formed), and that the improvement is large: on MNIST it would
-place \msocd{} at \ablPyrOneTwoMnistClean{}, well above every competitor in Table~\ref{Tab3}, while retaining the
-exact invariance of Theorem~\ref{Thm1}. We report the headroom rather than spend it.
+The third finding is that one or two dyadic scales are enough. On MNIST, \ablKOneMnistClean{} and
+\ablKTwoMnistClean{} both exceed the three-scale default at \ablFullMnistClean{}, and on CIFAR-10 the single-scale
+variant is the best row in the table at \ablKOneCifarClean{}. Because the spatial pyramid already supplies
+resolution within a scale, additional dyadic scales buy little and cost coordinates.
 
 \begin{table}[t]
 \caption{Ablation of \msocd{} on MNIST (class-balanced subsample of \nMain{}). Each row removes one component or
-changes one design parameter; the first row is the full descriptor. ``Clean'' is the identity condition.}
+changes one design parameter; the first row is the full descriptor. ``Clean'' is the identity condition. The
+block-pattern row and the two shorter scale variants score *above* the full descriptor --- that is the result,
+not a mistake, and it is discussed in the text.}
 \label{Tab4}
 \centering
 \begin{tabular}{lccc}
@@ -831,24 +831,25 @@ All of the above fixes $k$ at the true number of classes, which flatters every d
 only half of the question a clustering practitioner asks. Table~\ref{Tab5} reports the subsampling stability of
 \citet{benhur2002} and the number of clusters chosen by maximising the average silhouette over $k=2,\dots,20$.
 
-The stability results support the descriptor. On MNIST, \msocd{} reaches \stabMsocdMnistidentity{} on clean data
-and \stabMsocdMnistperimagegamma{} under a per-image gamma, against \stabRankMnistidentity{} and
-\stabRankMnistperimagegamma{} for the rank baseline, \stabRawMnistidentity{} and \stabRawMnistperimagegamma{} for
-raw pixels, and \stabHogMnistidentity{} and \stabHogMnistperimagegamma{} for HOG. Only multi-radius LBP scores
-higher (\stabLbpMnistidentity{}), and its case is instructive rather than threatening: LBP has the worst accuracy
-of any descriptor in Table~\ref{Tab3}, and a high stability score with a useless partition is exactly the failure
-mode that stability is supposed to catch only when it is read next to an external index. Neither number is
-informative alone; together they separate a descriptor that finds stable structure from one that finds a stable
-artefact.
+The stability results do not support the descriptor, and we report them as they are. On MNIST the most stable
+partition belongs to HOG (\stabHogMnistidentity{} clean, \stabHogMnistperimagegamma{} under a per-image gamma),
+followed by the intensity histogram (\stabHistMnistidentity{}) and raw pixels (\stabRawMnistidentity{}), with
+\msocd{} in the middle of the field at \stabMsocdMnistidentity{} and \stabMsocdMnistperimagegamma{}. The
+ordering is different again on CIFAR-10, where multi-radius LBP leads at \stabLbpCifaridentity{} and HOG is last
+at \stabHogCifaridentity{}. A criterion that puts HOG first on one benchmark and last on the other, and that
+ranks the intensity histogram --- the weakest descriptor in Table~\ref{Tab3} on both --- near the top, is not
+measuring what a practitioner wants from it. We draw the methodological conclusion rather than a ranking: high
+subsampling stability is compatible with both a good and a poor partition, and it discriminates only when read
+next to an external index. Used on its own, as it often is when no labels exist, it would have led us to the
+worst descriptor in the comparison.
 
-The data-driven choice of $k$ fails, and we report it as a negative result rather than omitting the column. The
-average silhouette selects the true number of classes in \kCorrectMnist{} of the conditions on MNIST and
-\kCorrectCifar{} on CIFAR-10; the values it does select are small (predominantly two or three) for every
-descriptor, which is the well-known bias of silhouette-based selection towards coarse partitions when the classes
-are not linearly separated. A practitioner who does not know the number of clusters cannot rely on this
-criterion here, and no descriptor in our comparison escapes that. What the two right-hand columns do show is
-that the selected $k$ is more stable across tone maps for \msocd{} than for the pixel baselines, which is the
-part of the answer that concerns the descriptor.
+The data-driven choice of $k$ also fails, and we report that too. The average silhouette selects the true number
+of classes in \kCorrectMnist{} of the conditions on MNIST and \kCorrectCifar{} on CIFAR-10 --- that is, never.
+The values it selects are either very small (two, for most descriptors on CIFAR-10) or implausibly large
+(\msocd{} selects $k = \kSelMsocdMnist{}$ on clean MNIST), which is the well-known bias of silhouette-based
+selection towards coarse partitions when the classes are not linearly separated, together with the opposite
+failure once a descriptor produces many small, tight clusters. A practitioner who does not know the number of
+clusters cannot rely on this criterion here, and no descriptor in our comparison escapes that.
 
 \begin{table}[t]
 \caption{Cluster stability (mean ARI between two overlapping $80\%$ subsamples clustered independently, 20 pairs)
@@ -924,17 +925,19 @@ last three are the negative controls.}
 
 \paragraph{What the study establishes.}
 Three things, in our reading. First, exact invariance to monotone tone maps is achievable at negligible
-computational cost and with a descriptor that is competitive on clean data --- best on colour images, second on
-greyscale, and the best in the controlled simulation by a wide margin. Second, what separates descriptors under
-unknown photometry is not accuracy on clean data but the amount of invariance built into the construction.
-\msocd{} and the pixel-rank baseline have exact invariance; HOG has approximate invariance through L2-Hys block
-normalisation; raw pixels, intensity histograms and local binary patterns have neither, and they are the ones
-that lose the most (\degRawMnist{}, \degHistMnist{} and \degLbpMnist{} ACC on MNIST against \degMSOCDMnist{} for
-\msocd{}). Read that way, HOG's strength is not a counterexample to our thesis but a confirmation of it. Third,
-the mechanism is exactly what the theory says it is. The descriptor does not degrade gracefully under a tone
-map; it does not move at all, and what little movement remains is explained quantitatively by 8-bit quantisation
-through Theorem~\ref{Thm2} and by the tie structure through Remark~\ref{Rem2}. The simulation puts a number on
-it: $0.02$--$0.03$ in total variation between the exact and the 8-bit description of the same tone map.
+computational cost and with a descriptor that is competitive on clean data --- best on colour images, in the
+leading group on greyscale, and the best in the controlled simulation by a wide margin. Second, what separates
+descriptors under unknown photometry is not accuracy on clean data but the amount of invariance built into the
+construction. \msocd{} and the pixel-rank baseline have exact invariance; HOG has approximate invariance through
+L2-Hys block normalisation; raw pixels, the intensity histogram and local binary patterns have neither, and the
+raw-pixel descriptor is the one that clearly loses (\degRawMnist{} ACC on MNIST). The histogram and LBP are
+numerically stable, but only because their partitions are already poor: at \accHistMnistClean{} and
+\accLbpMnistClean{} clean there is little left to lose. Read that way, HOG's strength is not a counterexample to
+our thesis but a confirmation of it. Third, the mechanism is exactly what the theory says it is. The descriptor
+does not degrade gracefully under a tone map; it does not move at all, and what little movement remains is
+explained quantitatively by 8-bit quantisation through Theorem~\ref{Thm2} and by the tie structure through
+Remark~\ref{Rem2}. The simulation puts a number on it: $0.02$--$0.03$ in total variation between the exact and
+the 8-bit description of the same tone map.
 
 \paragraph{The spatial pyramid is the design decision that matters.}
 Our initial, spatially pooled construction --- the obvious multi-scale ordinal histogram --- was beaten on MNIST
@@ -943,6 +946,18 @@ pyramid moved it from \ablGlobalMnistClean{} to \ablFullMnistClean{} ACC, at no 
 invariance, because a rank-based summary of a cell is as invariant as a rank-based summary of the image. We
 report this prominently because it is the kind of result that is easy to omit and that a reader reimplementing
 the method most needs.
+
+\paragraph{What we would build differently.}
+The ablation of Section~\ref{Sec65} is not a vindication of the full construction, and we prefer to say so than
+to leave it in a table. On MNIST the block permutation histogram on its own scores \ablBopMnistClean{} against
+\ablFullMnistClean{} for the descriptor as published, one dyadic scale scores \ablKOneMnistClean{}, and the rank
+autocorrelation --- the component the name advertises --- is the weakest of the three blocks at
+\ablRacMnistClean{}. A reader who wants the accuracy rather than the full construction should use block patterns
+on a spatial pyramid with one or two scales. What the full descriptor buys in exchange is the property that the
+paper is actually about: every block is a function of the ordering alone, so the exact invariance of
+Theorem~\ref{Thm1} holds coordinatewise whatever the block set, and the ablation changes which coordinates are
+useful without changing what they guarantee. We would rather report a component that earns less than its share
+than tune the block set on the benchmark and present the result as a design.
 
 \paragraph{Invariance is not universally desirable.}
 The negative controls are not decoration. Under inversion, \msocd{} scores \accMSOCDMnistInv{} on MNIST, well

@@ -28,12 +28,12 @@
   ],
   "embedding": {
     "n_components": 50,
-    "whiten": true,
+    "whiten": false,
     "standardize": true
   },
   "seed": 20260101,
   "distortion_seed": 0,
-  "wall_seconds": 9.947862299974076,
+  "wall_seconds": 2.692247299986775,
   "environment": {
     "python": "3.12.14",
     "executable": "C:\\Users\\ahaku\\Downloads\\MSOCD-Ordinal-Copula-Descriptor\\.venv\\Scripts\\python.exe",
@@ -51,6 +51,6 @@
       "msocd": "1.0.0"
     },
     "git_revision": "unknown",
-    "timestamp": "2026-10-10T11:18:13+0700"
+    "timestamp": "2026-10-11T11:22:06+0700"
   }
 }
