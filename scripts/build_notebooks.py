@@ -1308,6 +1308,264 @@ lihat `paper/README_OVERLEAF.md`.
 
 
 # --------------------------------------------------------------------------- #
+# 07 -- produce every CSV
+# --------------------------------------------------------------------------- #
+
+
+def nb_produce():
+    return new_notebook(cells=[
+        md("""
+# 07 — Memproduksi semua CSV eksperimen
+
+**Notebook inilah satu-satunya yang menulis `results/tables/*.csv`.** Enam
+notebook lain hanya membacanya, menganalisisnya, atau membangun gambar darinya.
+
+CSV naskah dihasilkan oleh driver di `experiments/`, bukan oleh notebook, karena
+setiap tahap butuh keadaan proses yang bersih: back-end klastering `ward` dan
+`spectral` mengalokasikan matriks $O(n^2)$, dan menjalankan beberapa tahap
+sekaligus memperlambat setiap tahap dari 6 detik menjadi 214 detik per sel.
+Notebook ini memanggil driver satu per satu, berurutan, dan mencatat waktunya.
+
+> **Peringatan.** Mode `"naskah"` memakan waktu sekitar 90 menit pada CPU
+> tunggal dan menimpa tabel yang sudah ada. CSV-nya sudah tersimpan di repo,
+> jadi Anda hanya perlu menjalankan ini bila ingin mereproduksi dari nol atau
+> setelah mengubah kode.
+"""),
+        code(PREAMBLE),
+        md("""
+## 1. Pilih mode
+
+| Mode | Isi | Waktu |
+|---|---|---|
+| `"cepat"` | ukuran sampel kecil, tanpa skala penuh — untuk memastikan jalurnya benar | ~5 menit |
+| `"naskah"` | setelan yang menghasilkan tabel di naskah | ~90 menit |
+
+Setelan `"naskah"` di bawah **persis** argumen yang dipakai untuk tabel yang
+di-commit, jadi menjalankannya mengembalikan angka yang sama.
+"""),
+        code(r"""
+import importlib
+import time
+
+MODE = "cepat"          # <-- ubah menjadi "naskah" untuk mereproduksi tabel naskah
+
+if MODE == "naskah":
+    THEORY_N, REPS, REPS_SMALL, NPAIRS, N_MAIN = 3000, 200, 60, 20, 4000
+    IKUT_FULLSCALE = True
+else:
+    THEORY_N, REPS, REPS_SMALL, NPAIRS, N_MAIN = 400, 5, 3, 3, 1500
+    IKUT_FULLSCALE = False
+
+print(f"mode       : {MODE}")
+print(f"teori      : --n {THEORY_N} --n-latent 300")
+print(f"simulasi   : --reps {REPS} --reps-small {REPS_SMALL}")
+print(f"grid       : --n {N_MAIN} --n-pairs {NPAIRS}")
+print(f"skala penuh: {'ya' if IKUT_FULLSCALE else 'tidak'}")
+"""),
+        code(r"""
+import shutil
+
+# Mode "cepat" tetap menulis ke results/tables/ seperti driver aslinya, jadi
+# tabel naskah dicadangkan dulu dan dipulihkan pada sel terakhir. Bila notebook
+# gagal di tengah, pulihkan manual: git checkout -- results/tables
+CADANGAN = REPO / "results" / "tables_naskah"
+if MODE != "naskah":
+    if CADANGAN.exists():
+        shutil.rmtree(CADANGAN)
+    shutil.copytree(REPO / "results" / "tables", CADANGAN)
+    print(f"tabel naskah dicadangkan ke {CADANGAN.name}/ "
+          f"({len(list(CADANGAN.glob('*.csv')))} CSV)")
+    print("sel terakhir notebook ini memulihkannya.")
+else:
+    print("mode naskah: results/tables akan ditimpa dan TIDAK dicadangkan")
+"""),
+        md("""
+## 3. Pemanggil driver
+
+Driver diimpor langsung lalu `main(argv)` dipanggil, bukan lewat `subprocess`,
+supaya notebook ini juga jalan di lingkungan yang menolak subprocess ber-pipa.
+Setiap driver mengembalikan 0 bila berhasil.
+"""),
+        code(r"""
+def jalankan(skrip, argv):
+    # Panggil main(argv) milik satu driver; kembalikan (kode keluar, detik).
+    t0 = time.perf_counter()
+    spec = importlib.util.spec_from_file_location(skrip[:-3], REPO / "experiments" / skrip)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    keluar = mod.main([str(a) for a in argv])
+    return keluar, time.perf_counter() - t0
+
+RIWAYAT = []
+
+def tahap(label, skrip, argv):
+    print(f"\n{'=' * 78}\n{label}\n{'=' * 78}", flush=True)
+    keluar, detik = jalankan(skrip, argv)
+    status = "ok" if keluar == 0 else f"GAGAL({keluar})"
+    RIWAYAT.append({"tahap": label, "skrip": skrip, "status": status,
+                    "detik": round(detik, 1)})
+    print(f"\n--> {label}: {status} dalam {detik:.0f} s", flush=True)
+"""),
+        md("""
+## 3. Teori — `theory_*.csv`
+
+Teorema 1, rantai kestabilan Teorema 2, dan studi pembalikan (Catatan 2).
+"""),
+        code(r"""
+tahap("teori", "run_theory.py", ["--n", THEORY_N, "--n-latent", 300])
+"""),
+        md("""
+## 4. Simulasi terkontrol — `simulation_*.csv`
+
+Lima eksperimen: `sim_main`, `sim_noise`, `sim_size`, `sim_scales`, `sim_free`.
+"""),
+        code(r"""
+tahap("simulasi", "run_simulation.py", ["--reps", REPS, "--reps-small", REPS_SMALL])
+"""),
+        md("""
+## 5. Faktorial utama dan ablasi — `grid_*.csv`
+
+Tiga dataset × dua tabel. Pada `digits` argumen `--n` diabaikan karena
+datasetnya memang hanya 1797 citra.
+"""),
+        code(r"""
+for ds in ("digits", "mnist", "cifar10"):
+    extra = [] if ds == "digits" else ["--n", N_MAIN]
+    tahap(f"grid {ds} utama", "run_grid.py",
+          ["--dataset", ds] + extra + ["--table", "main", "--log-every", 7])
+    tahap(f"grid {ds} ablasi", "run_grid.py",
+          ["--dataset", ds] + extra + ["--table", "ablation", "--log-every", 5])
+"""),
+        md("""
+## 6. Stabilitas klaster — `stability_*.csv`
+
+Stabilitas subsampling Ben-Hur dkk. dan pemilihan $k$ dari data. Himpunan
+deskriptornya sama dengan Tabel 5 naskah.
+"""),
+        code(r"""
+for ds in ("mnist", "cifar10"):
+    tahap(f"stabilitas {ds}", "run_stability.py",
+          ["--dataset", ds, "--n", N_MAIN, "--n-pairs", NPAIRS,
+           "--descriptors", "msocd", "raw", "rank", "hist64", "lbp", "hog"])
+"""),
+        md("""
+## 7. Skala penuh — `fullscale_*.csv`
+
+Seluruh 70.000 citra MNIST dan 60.000 citra CIFAR-10. Hanya pada mode `"naskah"`.
+"""),
+        code(r"""
+if IKUT_FULLSCALE:
+    tahap("skala penuh MNIST", "run_fullscale.py",
+          ["--dataset", "mnist", "--descriptors", "msocd", "raw", "rank", "lbp",
+           "--conditions", "identity", "gamma_0.45", "per_image_gamma",
+           "hist_equalisation"])
+    tahap("skala penuh CIFAR-10", "run_fullscale.py",
+          ["--dataset", "cifar10", "--descriptors", "msocd", "raw", "rank", "lbp",
+           "--conditions", "identity", "gamma_0.45", "per_image_gamma",
+           "hist_equalisation", "--no-confirm"])
+else:
+    print("dilewati: mode 'cepat' tidak menjalankan skala penuh")
+"""),
+        md("""
+## 8. Ringkasan waktu
+"""),
+        code(r"""
+ringkas = pd.DataFrame(RIWAYAT)
+if not ringkas.empty:
+    print(ringkas.to_string(index=False))
+    print(f"\ntotal: {ringkas['detik'].sum() / 60:.1f} menit")
+    gagal = ringkas[ringkas["status"] != "ok"]
+    print(f"tahap gagal: {len(gagal)}")
+"""),
+        md("""
+## 9. Verifikasi: apakah semua CSV yang diharapkan ada?
+
+Daftar di bawah adalah tabel yang dikutip naskah. Setiap yang hilang akan
+dilaporkan, sehingga tidak ada tahap yang terlupa.
+"""),
+        code(r"""
+HARAP = [
+    "theory_invariance", "theory_flip_bound", "theory_equivariance",
+    "theory_equivariance_per_image",
+    "simulation_raw", "simulation_summary", "simulation_theory_gap",
+    "grid_digits_main", "grid_digits_ablation",
+    "grid_mnist_main", "grid_mnist_ablation",
+    "grid_cifar10_main", "grid_cifar10_ablation",
+    "stability_mnist", "stability_cifar10",
+]
+if IKUT_FULLSCALE:
+    HARAP += ["fullscale_mnist", "fullscale_mnist_confirm", "fullscale_cifar10"]
+
+tables = REPO / "results" / "tables"
+hilang, ada = [], []
+for stem in HARAP:
+    p = tables / f"{stem}.csv"
+    (ada if p.exists() else hilang).append(stem)
+
+print(f"{len(ada)}/{len(HARAP)} tabel tersedia")
+for stem in hilang:
+    print(f"  HILANG: {stem}.csv")
+
+print()
+for p in sorted(tables.glob("*.csv")):
+    n = sum(1 for _ in p.open(encoding="utf-8")) - 1
+    print(f"  {p.name:38s} {n:6d} baris  {p.stat().st_size / 1024:7.0f} KiB")
+
+assert not hilang, f"tahap yang belum dijalankan: {hilang}"
+print("\nOK: semua tabel yang dikutip naskah sudah ada.")
+"""),
+        md("""
+## 10. Setelah CSV ada
+
+Gambar, makro angka, dan pemeriksaan dijalankan terpisah:
+
+```bash
+python scripts/make_figures.py     # results/figures + paper/figures
+python scripts/make_macros.py      # paper/numbers.tex dari CSV
+python scripts/bundle_paper.py     # bundel Overleaf
+python scripts/check_macros.py     # makro legal & lengkap
+python scripts/smoke_compile.py    # benar-benar mengompilasi naskah
+python scripts/verify_results.py   # klaim naskah vs tabel
+```
+
+Seluruh urutan itu juga ada di `06_reproduksi_paper.ipynb`, dan di terminal:
+
+```bash
+python experiments/run_all.py       # semua tahap, berurutan
+```
+"""),
+        md("""
+## 11. Pulihkan tabel naskah (hanya mode "cepat")
+
+Sel ini wajib dijalankan bila `MODE = "cepat"`, karena mode itu menulis tabel
+sampel kecil ke `results/tables/` dan menggantikan tabel yang dikutip naskah.
+Bila notebook gagal sebelum sel ini, pulihkan dengan
+`git checkout -- results/tables`.
+"""),
+        code(r"""
+if MODE != "naskah":
+    if CADANGAN.exists():
+        dipulihkan = 0
+        for p in CADANGAN.glob("*"):
+            shutil.copy2(p, REPO / "results" / "tables" / p.name)
+            dipulihkan += 1
+        print(f"{dipulihkan} berkas tabel naskah dipulihkan dari {CADANGAN.name}/")
+        print("silakan hapus folder cadangan itu bila sudah yakin.")
+    else:
+        print("tidak ada cadangan; tidak ada yang dipulihkan")
+else:
+    print("mode naskah: tabel yang dihasilkan memang tabel naskah, "
+          "tidak ada yang perlu dipulihkan")
+
+import pandas as pd
+_df = pd.read_csv(REPO / "results" / "tables" / "grid_mnist_main.csv")
+print(f"\ncek cepat: grid_mnist_main n = {_df.n.iloc[0]}, "
+      f"msocd clean = {_df[_df.condition == 'identity'].groupby('descriptor')['acc'].mean()['msocd']:.3f}")
+"""),
+    ])
+
+
+# --------------------------------------------------------------------------- #
 # registry and writer
 # --------------------------------------------------------------------------- #
 
@@ -1319,6 +1577,7 @@ BUILDERS = {
     "04_tolok_ukur": nb_benchmark,
     "05_skala_penuh_stabilitas": nb_fullscale,
     "06_reproduksi_paper": nb_paper,
+    "07_produksi_csv": nb_produce,
 }
 
 KERNEL = {"display_name": "Python 3 (msocd)", "language": "python", "name": "python3"}

@@ -38,5 +38,9 @@ paper/overleaf/
 paper/overleaf.zip
 paper/overleaf-preview.pdf
 
+# Backup of the paper's tables taken by notebooks/07_produksi_csv.ipynb when it
+# runs in quick mode
+results/tables_naskah/
+
 # Locally installed portable Git (helper for machines without git); never commit
 tools/

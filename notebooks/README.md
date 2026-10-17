@@ -1,8 +1,8 @@
 # Notebook Jupyter
 
-Tujuh notebook yang menuntun dari pemeriksaan lingkungan sampai reproduksi angka
-naskah. Semuanya memakai ukuran sampel kecil secara bawaan agar selesai dalam
-hitungan menit; setiap notebook punya bagian "memperbesar" di akhir.
+Delapan notebook: satu **memproduksi** tabel hasil, tujuh lainnya membacanya.
+Notebook 00–06 memakai ukuran sampel kecil secara bawaan agar selesai dalam
+hitungan menit; notebook 07 punya dua mode, cepat dan naskah.
 
 | Notebook | Isi | Perkiraan waktu |
 |---|---|---|
@@ -13,6 +13,13 @@ hitungan menit; setiap notebook punya bagian "memperbesar" di akhir.
 | `04_tolok_ukur.ipynb` | faktorial deskriptor × kondisi × algoritma pada MNIST/CIFAR-10 | 2–20 menit |
 | `05_skala_penuh_stabilitas.ipynb` | 70.000 / 60.000 citra, stabilitas klaster, pemilihan *k* | 5–40 menit |
 | `06_reproduksi_paper.ipynb` | bangun ulang gambar dan makro naskah, jalankan pemeriksa | < 1 menit |
+| **`07_produksi_csv.ipynb`** | **satu-satunya yang menulis `results/tables/*.csv`** | 11 menit / ~90 menit |
+
+> **Hanya notebook 07 yang menulis CSV.** Notebook lain membaca tabel yang sudah
+> ada. CSV naskah dihasilkan oleh driver di `experiments/`, dan notebook 07
+> memanggil driver itu satu per satu lalu memeriksa bahwa 15 tabel yang dikutip
+> naskah benar-benar ada. Mode `"cepat"` (bawaan) memakai sampel kecil, jadi ia
+> mencadangkan tabel naskah lebih dulu dan sel terakhirnya memulihkannya.
 
 ## Menjalankan di Visual Studio Code
 
