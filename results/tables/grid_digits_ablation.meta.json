@@ -33,7 +33,7 @@
   },
   "seed": 20260101,
   "distortion_seed": 0,
-  "wall_seconds": 2.692247299986775,
+  "wall_seconds": 13.881216000001587,
   "environment": {
     "python": "3.12.14",
     "executable": "C:\\Users\\ahaku\\Downloads\\MSOCD-Ordinal-Copula-Descriptor\\.venv\\Scripts\\python.exe",
@@ -51,6 +51,6 @@
       "msocd": "1.0.0"
     },
     "git_revision": "unknown",
-    "timestamp": "2026-10-11T11:22:06+0700"
+    "timestamp": "2026-10-17T16:09:00+0700"
   }
 }

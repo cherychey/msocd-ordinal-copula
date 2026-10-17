@@ -448,6 +448,39 @@ def fig_stability(dataset: str) -> None:
     save(fig, f"fig_stability_{dataset}.png")
 
 
+def fig_replication_ci() -> None:
+    """Paired tone-map contrast with its interval, per descriptor and back-end."""
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), sharex=True)
+    for ax, dataset in zip(axes, ("mnist", "cifar10")):
+        df = read(f"replication_{dataset}_summary")
+        if df is None:
+            continue
+        order = [d for d in ORDER_MAIN if d in set(df["descriptor"])]
+        clusterers = [c for c in ("kmeans", "ward") if c in set(df["clusterer"])]
+        height = 0.8 / max(len(clusterers), 1)
+        y = np.arange(len(order))
+        for j, cl in enumerate(clusterers):
+            sub = df[df["clusterer"] == cl].set_index("descriptor").reindex(order)
+            offset = (j - (len(clusterers) - 1) / 2) * height
+            ax.barh(y + offset, sub["deg_mean"], height=height,
+                    color=OKABE[j % len(OKABE)], label=cl,
+                    xerr=[sub["deg_mean"] - sub["deg_lo"],
+                          sub["deg_hi"] - sub["deg_mean"]],
+                    error_kw={"elinewidth": 0.8, "capsize": 2})
+        ax.axvline(0.0, color="0.25", lw=1.0, ls="--")
+        ax.set_yticks(y)
+        ax.set_yticklabels([label(d) for d in order], fontsize=8)
+        ax.invert_yaxis()
+        ax.set_xlabel(r"ACC(clean) $-$ mean ACC(tone maps)")
+        pretty = {"mnist": "MNIST", "cifar10": "CIFAR-10"}.get(dataset, dataset.upper())
+        ax.set_title(f"{pretty}: paired contrast, 95% CI")
+        ax.legend(fontsize=7, title="back-end", title_fontsize=7)
+    fig.tight_layout()
+    save(fig, "fig_replication_ci.png")
+
+
 def fig_fullscale(dataset: str) -> None:
     df = read(f"fullscale_{dataset}")
     conf = read(f"fullscale_{dataset}_confirm")
@@ -536,6 +569,7 @@ def main(argv: list[str] | None = None) -> int:
         run(f"stability_{ds}", fig_stability, ds)
     for ds in ("mnist", "cifar10"):
         run(f"fullscale_{ds}", fig_fullscale, ds)
+    run("replication_ci", fig_replication_ci)
     print("done")
     return 0
 

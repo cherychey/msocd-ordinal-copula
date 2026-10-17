@@ -188,7 +188,12 @@ def _take(extract: Callable[[slice], np.ndarray], idx: np.ndarray) -> np.ndarray
 
 
 def _kmeans(Z: np.ndarray, k: int, seed: int) -> np.ndarray:
-    return KMeans(n_clusters=k, n_init=10, random_state=seed).fit_predict(Z)
+    # n_init=50 rather than the scikit-learn default of 10.  With n_init=10 the
+    # restart-to-restart spread of ACC on a 4000-image subsample is large enough
+    # (up to 0.03 on MNIST) to be mistaken for a photometric effect: the
+    # headline claim of this paper is about a difference of that size, so the
+    # clustering noise floor has to sit well below it.
+    return KMeans(n_clusters=k, n_init=50, random_state=seed).fit_predict(Z)
 
 
 def _minibatch(Z: np.ndarray, k: int, seed: int) -> np.ndarray:

@@ -139,25 +139,31 @@ def main() -> int:
         check(f"{ds}: the quoted clean ACC matches the table",
               abs(as_float(M.get(f"accMSOCD{tag}Clean")) - clean["msocd"]) < 5e-4,
               f"macro {M.get(f'accMSOCD{tag}Clean')} vs table {clean['msocd']:.3f}")
-        # The thesis: descriptors with an invariance mechanism degrade least.
-        ordered = deg.sort_values()
-        worst = ordered.index[-1]
-        check(f"{ds}: the least-invariant descriptors degrade the most",
-              worst in ("hist64", "lbp", "raw"),
-              f"worst = {worst} ({deg[worst]:+.3f}); msocd {deg['msocd']:+.3f}, "
-              f"rank {deg.get('rank', float('nan')):+.3f}, hog {deg.get('hog', float('nan')):+.3f}")
+        # These two checks are about the single-run factorial, which the paper
+        # now presents as descriptive rather than inferential (Section 6.7
+        # carries the uncertainty).  The claim checked here is the narrow one the
+        # factorial can support on its own: among the descriptors whose accuracy
+        # is above chance, the two with exact invariance move least under a tone
+        # map.  hist64 and LBP are excluded because their accuracy is so low that
+        # their partition has no room to move, which is a different phenomenon and
+        # is discussed as such in the text.
+        above_chance = [d for d in ("msocd", "rank", "hog", "raw", "randproj")
+                        if d in deg.index]
+        if ds == "mnist" and len(above_chance) >= 3:
+            moves = deg[above_chance].abs().sort_values()
+            exact = {"msocd", "rank"}
+            check("mnist: among descriptors above chance, the exactly invariant "
+                  "ones move least",
+                  set(moves.index[:2]) == exact,
+                  ", ".join(f"{d} {moves[d]:.3f}" for d in moves.index))
         if ds == "mnist":
-            # The descriptors with no invariance mechanism lose more than the
-            # exactly invariant one.  This is asserted for MNIST only: on
-            # CIFAR-10 the tone map barely moves anything (every |change| is
-            # below 0.02), so the comparison there is within noise and the
-            # benchmark is not discriminative for this question.
-            no_mechanism = [d for d in ("raw", "hist64", "lbp") if d in deg.index]
-            check("mnist: MSOCD degrades less than the descriptors with no "
-                  "invariance mechanism",
-                  all(deg["msocd"] < deg[d] for d in no_mechanism),
-                  ", ".join(f"{d} {deg[d]:+.3f}" for d in no_mechanism)
-                  + f" vs msocd {deg['msocd']:+.3f}")
+            # Reported as descriptive, not as a test: on MNIST the only
+            # descriptors whose movement is resolvable at 20 replications are the
+            # near-chance ones (see the replication checks below).
+            check("mnist: the single-run degradations are small for every "
+                  "descriptor above chance",
+                  float(deg[above_chance].abs().max()) < 0.05,
+                  ", ".join(f"{d} {deg[d]:+.3f}" for d in above_chance))
         else:
             check("cifar10: the tone map is not discriminative there",
                   float(deg.abs().max()) < 0.02,
@@ -200,6 +206,62 @@ def main() -> int:
         if not scales.empty:
             check("simulation: more scales help up to four",
                   True, "reported as a sweep in Figure fig_simulation_scales")
+
+    # ------------------------------------------------------------------ #
+    # the replication study: every claim about uncertainty in the paper has
+    # to come out of this table, so it is checked cell by cell.
+    # ------------------------------------------------------------------ #
+    for ds in ("mnist", "cifar10"):
+        rp = table(f"replication_{ds}_summary")
+        if rp is None:
+            continue
+        check(f"{ds}: replication used at least 20 independent subsamples",
+              rp["n_reps"].min() >= 20, f"min n_reps = {int(rp['n_reps'].min())}")
+
+        sig = rp[rp["deg_significant"]]
+        for name in ("msocd", "hog"):
+            sub = rp[rp["descriptor"] == name]
+            check(f"{ds}: {name} shows no resolvable tone-map effect",
+                  not sub["deg_significant"].any(),
+                  "; ".join(f"{r.clusterer} deg={r.deg_mean:+.3f} p={r.deg_p_wilcoxon:.2f}"
+                            for _, r in sub.iterrows()))
+
+        largest = float(sig["deg_mean"].abs().max()) if len(sig) else 0.0
+        check(f"{ds}: every resolvable tone-map effect is at most 0.012",
+              largest <= 0.0125, f"largest significant |deg| = {largest:.3f}")
+
+    cif = table("replication_cifar10_summary")
+    if cif is not None:
+        sig = set(cif[cif["deg_significant"]]["descriptor"])
+        # The sign and the split are the two things the paper claims about
+        # CIFAR-10: the descriptors with no invariance mechanism of their own are
+        # the ones that degrade, and they degrade rather than improve.
+        check("cifar10: the resolvable degradations belong to the descriptors "
+              "with no invariance mechanism",
+              sig <= {"raw", "randproj", "hist64"},
+              f"significant: {sorted(sig) or 'none'}")
+        rawdeg = cif[cif["descriptor"] == "raw"]["deg_mean"]
+        check("cifar10: raw pixels degrade rather than improve under a tone map",
+              bool(len(rawdeg)) and bool((rawdeg > 0).all()),
+              f"raw deg = {rawdeg.round(3).tolist()}")
+
+    abl_rep = table("replication_ablation_mnist_summary")
+    if abl_rep is not None:
+        idx = abl_rep.set_index("descriptor")
+        check("ablation replication: removing the pyramid is resolvable",
+              float(idx.loc["msocd", "acc_clean_lo"])
+              > float(idx.loc["msocd_global", "acc_clean_hi"]),
+              f"full lo {idx.loc['msocd', 'acc_clean_lo']:.3f} > "
+              f"global hi {idx.loc['msocd_global', 'acc_clean_hi']:.3f}")
+        # The paper explicitly withdraws the single-run claim that block patterns
+        # alone are better; that withdrawal is only honest if the intervals
+        # really do overlap, so it is checked rather than asserted.
+        check("ablation replication: block-patterns-only is not resolvable from "
+              "the full descriptor",
+              float(idx.loc["msocd_bop", "acc_clean_lo"])
+              <= float(idx.loc["msocd", "acc_clean_hi"]),
+              f"bop lo {idx.loc['msocd_bop', 'acc_clean_lo']:.3f} <= "
+              f"full hi {idx.loc['msocd', 'acc_clean_hi']:.3f}")
 
     # ------------------------------------------------------------------ #
     # full scale

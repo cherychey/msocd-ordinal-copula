@@ -67,6 +67,8 @@ BUILTIN = {
     "makeatletter", "makeatother", "newtheorem", "path", "sloppy",
     "fussy", "raggedright", "clearpage", "newpage", "vfill", "hfill",
     "TeX", "LaTeX", "LaTeXe", "BibTeX", "TeXLive", "today",
+    "addlinespace", "pm", "mp", "textnormal", "mathnormal", "bm",
+    "boldsymbol", "shortstack", "tablenote", "setlength", "addtolength",
 }
 
 #: Names defined inside main.tex with \\newcommand.

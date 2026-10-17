@@ -86,8 +86,14 @@ def main(argv: list[str] | None = None) -> int:
             from msocd.clustering import cluster
 
             labels_hat = cluster(Ze, "kmeans", choice.k, seed=args.seed)
-            acc_hat = (clustering_accuracy(ds.y, labels_hat)
-                       if choice.k == ds.n_classes else float("nan"))
+            # Always computed.  An earlier version wrote NaN unless the selected
+            # k happened to equal the number of classes, which -- since no
+            # descriptor ever selects ten -- left the column empty in every row
+            # and hid the one number that shows the cost of a wrong k.
+            # clustering_accuracy handles the rectangular case by padding, so
+            # the value is the best relabelling of the partition found against
+            # the true classes, and it drops when k is wrong, which is the point.
+            acc_hat = clustering_accuracy(ds.y, labels_hat)
             rows.append({
                 "dataset": ds.name,
                 "descriptor": descriptor,

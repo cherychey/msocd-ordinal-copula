@@ -37,16 +37,41 @@ membukanya tanpa menjalankan eksperimen apa pun. Folder `logs/` tidak di-commit.
 | `fullscale_mnist.csv` | 16 | `experiments/run_fullscale.py --dataset mnist` | Tabel 6, `fig_fullscale_mnist` |
 | `fullscale_mnist_confirm.csv` | 8 | idem (k-means tepat + GMM) | Tabel 6 |
 | `fullscale_cifar10.csv` | 16 | `experiments/run_fullscale.py --dataset cifar10` | Tabel 6, `fig_fullscale_cifar10` |
+| `replication_mnist.csv` | 840 | `experiments/run_replication.py --dataset mnist` | Tabel 7 |
+| `replication_mnist_summary.csv` | 14 | `scripts/analyse_replication.py` | Tabel 7, `fig_replication_ci` |
+| `replication_cifar10.csv` | 840 | `experiments/run_replication.py --dataset cifar10` | Tabel 7 |
+| `replication_cifar10_summary.csv` | 14 | `scripts/analyse_replication.py` | Tabel 7, `fig_replication_ci` |
+| `replication_ablation_mnist.csv` | 600 | `... --descriptors msocd msocd_global ...` | Tabel 4 |
+| `replication_ablation_mnist_summary.csv` | 10 | `scripts/analyse_replication.py` | Tabel 4, Bagian 6.5 |
 
-Setiap CSV dari keluarga `grid_*`, `fullscale_*` dan `stability_*` punya pendamping
-`<nama>.meta.json` berisi protokolnya: ukuran sampel, bentuk citra, jumlah klaster,
-daftar deskriptor/kondisi/back-end, konfigurasi embedding, seed, waktu jalan, dan
+Setiap CSV dari keluarga `grid_*`, `fullscale_*`, `stability_*` dan `replication_*` punya
+pendamping `<nama>.meta.json` berisi protokolnya: ukuran sampel, bentuk citra, jumlah
+klaster, daftar deskriptor/kondisi/back-end, konfigurasi embedding, seed, waktu jalan, dan
 versi paket yang dipakai. Empat berkas `theory_*` berbagi satu `theory.meta.json`,
 dan tiga berkas simulasi berbagi `simulation.meta.json`.
 
 > **Periksa `embedding` di meta.json.** Berkas itu mencatat apakah PCA di-whitening.
 > Naskah Bagian 5.4 memakai `whiten: false`; tabel yang mencatat `true` dihasilkan
-> dengan protokol yang berbeda dan tidak boleh dicampur.
+> dengan protokol yang berbeda dan tidak boleh dicampur. `scripts/verify_results.py`
+> memeriksa ini untuk setiap tabel yang dikutip naskah.
+
+### Keluarga `replication_*`: satu-satunya tabel dengan ketidakpastian
+
+`grid_*` berisi satu angka per sel, tanpa interval. `replication_*` mengulang desain yang
+lebih sempit atas **20 subsampel independen** dan menyusun kontrasnya **berpasangan** di
+dalam tiap replikasi, sehingga ragam subsampel saling menghapus:
+
+```
+deg_r = ACC_r(identity) - mean_tone ACC_r(tone)
+```
+
+`replication_*_summary.csv` memuat, per (deskriptor, back-end):
+`acc_clean_mean` beserta `acc_clean_lo/hi` (bootstrap persentil 95%), `deg_mean`,
+`deg_lo`, `deg_hi`, `deg_p_wilcoxon` (uji peringkat bertanda dua sisi), dan
+`deg_significant` (`p < 0.05`).
+
+Aturan baca: **interval yang memuat nol berarti efek itu tidak dapat dibedakan dari
+derau** oleh desain ini, sebesar apa pun angkanya terlihat di `grid_*`.
 
 ---
 

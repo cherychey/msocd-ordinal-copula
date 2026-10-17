@@ -76,6 +76,10 @@ _FRAGMENTS = (
 
 def latex_name(name: str) -> str:
     """Transliterate a macro name into one TeX can actually parse."""
+    # Underscores and other non-alphanumerics end a control sequence just as
+    # digits do, so they are dropped rather than transliterated: the ablation
+    # variants are named msocd_global, msocd_pyr12 and so on.
+    name = "".join(ch for ch in name if ch.isalnum())
     for fragment, replacement in _FRAGMENTS:
         name = name.replace(fragment, replacement)
     return "".join(_DIGIT_WORDS[ch] if ch.isdigit() else ch for ch in name)
@@ -354,6 +358,52 @@ def main() -> int:
             define_num(f"kSelMsocd{tag}", float(row["k_selected"].iloc[0]), 0)
 
     # ------------------------------------------------------------------ #
+    # replication study: the only table in the paper that carries an
+    # uncertainty interval, so it is what licenses (or forbids) calling a
+    # difference between two conditions real.
+    # ------------------------------------------------------------------ #
+    for ds in ("mnist", "cifar10"):
+        rp = read(f"replication_{ds}_summary")
+        if rp is None:
+            continue
+        tag = "Mnist" if ds == "mnist" else "Cifar"
+        define_num(f"nReps{tag}", float(rp["n_reps"].iloc[0]), 0)
+        define_num(f"nRepSig{tag}", float(rp["deg_significant"].sum()), 0)
+        define_num(f"nRepRows{tag}", float(len(rp)), 0)
+        for _, r in rp.iterrows():
+            key = f"{r['descriptor'].capitalize()}{tag}{r['clusterer'].capitalize()}"
+            define_num(f"rep{key}Clean", float(r["acc_clean_mean"]), 3)
+            define_num(f"rep{key}CleanLo", float(r["acc_clean_lo"]), 3)
+            define_num(f"rep{key}CleanHi", float(r["acc_clean_hi"]), 3)
+            define_num(f"rep{key}Deg", float(r["deg_mean"]), 3)
+            define_num(f"rep{key}DegLo", float(r["deg_lo"]), 3)
+            define_num(f"rep{key}DegHi", float(r["deg_hi"]), 3)
+            define_num(f"rep{key}P", float(r["deg_p_wilcoxon"]), 2)
+
+    # ------------------------------------------------------------------ #
+    # ablation, replicated: the single-run ablation of Table 4 was not
+    # reproducible at the level it suggested, so the table the paper shows is
+    # this one, with intervals.
+    # ------------------------------------------------------------------ #
+    ra = read("replication_ablation_mnist_summary")
+    if ra is not None:
+        define_num("nAblReps", float(ra["n_reps"].iloc[0]), 0)
+        base = ra[ra["descriptor"] == "msocd"]
+        base_acc = float(base["acc_clean_mean"].iloc[0]) if len(base) else float("nan")
+        define_num("ablRepFullClean", base_acc, 3)
+        for _, r in ra.iterrows():
+            name = str(r["descriptor"])
+            # msocd -> full, msocd_global -> global, ...
+            short = "full" if name == "msocd" else name.replace("msocd_", "")
+            key = short.capitalize()
+            define_num(f"ablRep{key}Clean", float(r["acc_clean_mean"]), 3)
+            define_num(f"ablRep{key}Lo", float(r["acc_clean_lo"]), 3)
+            define_num(f"ablRep{key}Hi", float(r["acc_clean_hi"]), 3)
+            define_num(f"ablRep{key}Delta", float(r["acc_clean_mean"]) - base_acc, 3)
+            define_num(f"ablRep{key}Deg", float(r["deg_mean"]), 3)
+            define_num(f"ablRep{key}P", float(r["deg_p_wilcoxon"]), 2)
+
+    # ------------------------------------------------------------------ #
     # full scale
     # ------------------------------------------------------------------ #
     for ds in ("mnist", "cifar10"):
@@ -373,6 +423,19 @@ def main() -> int:
                 if len(row):
                     define_num(f"full{name.capitalize()}{tag}{key}",
                                float(row["acc"].mean()), 3)
+        # The mean over the tone maps this run actually contains.  The table
+        # caption used to claim an average over "the eight strictly increasing
+        # conditions" while the column held a single condition; these macros make
+        # the column an honest average over the conditions that were run, and
+        # record how many that is.
+        tones = [c for c in fs["condition"].unique() if c != "identity"]
+        define_num(f"nFullTones{tag}", float(len(tones)), 0)
+        define(f"fullToneList{tag}", ", ".join(sorted(tones)).replace("_", "\\_"))
+        for name in ("msocd", "raw", "rank", "lbp", "hist64", "randproj"):
+            sub = fs[(fs["descriptor"] == name) & (fs["condition"].isin(tones))]
+            if len(sub):
+                define_num(f"full{name.capitalize()}{tag}Tones",
+                           float(sub["acc"].mean()), 3)
 
     # ------------------------------------------------------------------ #
     # environment / runtime
