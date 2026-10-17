@@ -105,7 +105,10 @@ def pval(p: float) -> str:
     if p is None or not np.isfinite(p):
         return "--"
     if p < 0.01:
-        return "$<$0.01"
+        # \ensuremath keeps the relation in math mode whatever context the
+        # macro lands in; a bare "<" sets an inverted punctuation mark in the
+        # text fonts of this class.
+        return "\\ensuremath{<}0.01"
     return f"{p:.2f}"
 
 
@@ -294,6 +297,11 @@ def main() -> int:
         if "msocd" in clean_all.index:
             rank = int(np.flatnonzero(clean_all.index == "msocd")[0]) + 1
             define_num(f"rankMSOCD{tag}Clean", float(rank), 0)
+            # The ordinal word as well as the digit: "\rankMSOCDMnistClean{}th"
+            # printed "3th", which a reviewer caught in the PDF.
+            words = {1: "first", 2: "second", 3: "third", 4: "fourth",
+                     5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth"}
+            define(f"rankMSOCD{tag}CleanOrd", words.get(rank, f"{rank}th"))
         for name in ("hog", "raw", "rank", "lbp", "hist64", "randproj", "gabor"):
             if name in set(df["descriptor"]):
                 define_num(f"acc{name.capitalize()}{tag}Clean",

@@ -154,7 +154,7 @@ from the artefacts.
 The headline finding is a trade-off, and its shape is not the one we expected. On clean images the strongest
 competitor is \bestMnistClean{} on MNIST with ACC \bestMnistCleanAcc{} and \bestCifarClean{} on CIFAR-10 with ACC
 \bestCifarCleanAcc{}, against \accMSOCDMnistClean{} and \accMSOCDCifarClean{} for \msocd{}: first on CIFAR-10,
-but only \rankMSOCDMnistClean{}th on MNIST. In the controlled simulation, where the competing descriptors are not
+but only \rankMSOCDMnistCleanOrd{} on MNIST. In the controlled simulation, where the competing descriptors are not
 normalised, what decides the ordering under a tone map is neither the accuracy on clean data nor the
 dimensionality, but \emph{how much invariance the descriptor has built in}: \msocd{} and the rank baseline
 are the only two with exact invariance there, and they are the only ones that do not move, while raw pixels
@@ -540,76 +540,17 @@ contrast computed on the same images so that the subsample variance cancels.
 \subsection{The theory, checked numerically}
 \label{Sec61}
 
-Table~S1 reports, for every descriptor, the mean absolute change produced by the strictly increasing maps
-of Section~\ref{Sec52}, both when the map is evaluated in floating point and when its result is stored as an
-8-bit image; Figure~S1 shows the same comparison graphically. The first column is the prediction
-of Theorem~\ref{Thm1}: \msocd{} changes by exactly
-\invMSOCDExact{}, as does the rank-pixel baseline, while raw pixels change by \invRawExact{}, the intensity
-histogram by \invHistExact{} and HOG by \invHogExact{} (Table~S1 in the supplementary material). The second
-column is the realistic pipeline. Because
-rounding two distinct grey levels onto the same integer destroys strict monotonicity, no descriptor is exactly
-invariant there, and \msocd{} changes by \quantMsocd{} on average --- about one order of magnitude less than
-the competitors, and comparable to the rank baseline, which uses $784$ coordinates to \msocd{}'s
-$\nFeaturesMnist{}$. The per-descriptor values and the graphical version of the same comparison are in
-Table~S1 and Figure~S1.
-
-Theorem~\ref{Thm2} is checked by measuring all four quantities of the chain
-$\TV \le \text{change rate} \le \Pr[A_\varepsilon] \le \min(1,24M\varepsilon)$ over a grid of perturbation radii,
-for two perturbation mechanisms and on three fields. The first two links --- the assumption-free part of the
-theorem --- hold at every radius, on both mechanisms and on all three fields. The third link, the analytic bound
-of Corollary~\ref{Cor1}, holds at every radius only on the i.i.d.\ uniform field, whose assumptions it satisfies
-with $M=1$; on the texture field it holds at \flipBoundShareTexture{} of the radii and on MNIST at
-\flipBoundShareMnist{}, because the estimated $M$ cannot describe a marginal that is unbounded. We therefore
-report the links separately rather than as one chain. On the i.i.d.\ field the observed total variation reaches at
-most \flipMaxTV{} over the whole grid, the ambiguity probability averages \flipPAvg{}, and the ratio of observed
-total variation to the analytic bound averages \flipBoundTightness{} --- so the bound is conservative by roughly
-an order of magnitude rather than tight, and we no longer describe it as sharp. Two specific figures are easy to
-misread and are stated here explicitly: at the smallest radius $\varepsilon = \flipEpsMin{}$ the total variation
-is \flipTVMinIid{} on the i.i.d.\ field, \flipTVMinTexture{} on the texture field and \flipTVMinMnist{} on MNIST;
-\flipMaxTV{} is the maximum over the whole grid, reached at the largest radius. On the texture field, whose
-marginal is arcsine-like and unbounded near the ends of the range, the observed total variation reaches
-\flipTexTV{}, and the analytic bound is exceeded precisely where the density estimate fails. On MNIST the check
-is vacuous rather than informative: almost every $2\times2$ block
-contains a tie --- the background is exactly zero over large regions --- so $\Pr[A_\varepsilon]$ is at least
-\flipMNISTAmbiguous{} at every radius and the bound saturates at one. None of this is a defect of the theorem; it
-is a statement about pixel grids and about which of the three regimes a real image occupies, and it is the reason
-we report the empirical $\Pr[A_\varepsilon]$ alongside the analytic bound throughout.
-
-The same analysis identifies where the small residual deviation in Table~S1 comes from. At the smallest
-radius in the grid, $\varepsilon = \flipEpsMin{}$, the observed total variation is at most \flipMaxTV{},
-consistent with the small but non-zero changes in the second column of Table~S1. The descriptor is
-exactly invariant to the map; what remains is the storage.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig_flip_bound.png}
-\caption{Theorem~\ref{Thm2} verified on two continuous fields. The total variation distance between block-pattern
-histograms is always below the pattern change rate, which is below the ambiguity probability
-$\Pr[A_\varepsilon]$, which is below the union bound; the analytic bound $24M\varepsilon$ of
-Corollary~\ref{Cor1} is informative on the i.i.d.\ uniform field (top), where its assumptions hold, and is
-exceeded at the smallest radii on the texture field (bottom), whose marginal density is unbounded. Columns are
-the two perturbation mechanisms. On integer-valued MNIST every curve saturates at one and the check, while still
-valid, is vacuous.}
-\label{FigFlip}
-\end{figure}
-
-Remark~\ref{Rem2} is checked in two steps, summarised in Figure~\ref{FigReversal}. On synthetic images whose
-intensities are all distinct, the reversal error of every descriptor block is \reversalResidual{} --- exact to
-machine precision. On MNIST, only \tieFreeMean{} of blocks are tie-free, and the deviation from exact reversal is
-large; but it correlates \reversalCorr{} with the tie-free fraction, and recomputing the block histogram on
-tie-free blocks alone reduces the residual to \reversalResidual{}. The tie structure, and not the descriptor, is
-what fails.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.86\textwidth]{figures/fig_reversal.png}
-\caption{Remark~\ref{Rem2}. Left: for each of 200 MNIST images, the deviation of the block-pattern histogram
-from exact reversal under $I\mapsto 255-I$, against the fraction of that image's blocks whose four intensities
-are distinct. Orange points recompute the histogram on tie-free blocks only; they sit on zero. Right: on
-synthetic images with no ties at all, the reversal is exact at every scale.}
-\label{FigReversal}
-\end{figure}
-
+Both theorems are checked numerically against the CSV tables in the repository, and the full comparison --- the
+per-descriptor change under every map, the four links of the stability chain at every radius, and the reversal
+experiment of Remark~\ref{Rem2} --- is carried out in Section~S5 of the supplementary material. Three numbers are
+worth carrying into the main text. In floating point \msocd{} changes by exactly \invMSOCDExact{} under every
+strictly increasing map, while raw pixels change by \invRawExact{} and HOG by \invHogExact{}; in 8-bit storage
+\msocd{} changes by \quantMsocd{} on average, about an order of magnitude less than the competitors. The
+assumption-free links of the chain hold at every radius on all three fields, and the analytic bound of
+Corollary~\ref{Cor1} holds wherever its bounded-density assumption does (\flipBoundShareIid{} of the radii on the
+i.i.d.\ field, \flipBoundShareTexture{} on the texture field). Remark~\ref{Rem2} is checked in two steps: on
+tie-free synthetic images the reversal error is exactly zero, and on MNIST the deviation correlates
+\reversalCorr{} with the tie-free fraction, restoring exactness when restricted to tie-free blocks.
 \subsection{Controlled simulation}
 \label{Sec62}
 
@@ -631,11 +572,12 @@ from \simidentityRawAcc{} to \simperimagegammaRawAcc{} for raw pixels.
 
 Two further sweeps are reported in Figure~\ref{FigSimSweeps}. The noise sweep shows the ranking is unchanged as
 $\sigma$ goes from $0.05$ to $0.45$, and the sample-size sweep shows \msocd{} is already ahead of every
-competitor with ten images per class. The scale sweep is the one place where the default is not optimal: four
-dyadic scales reach \simScaleFourAcc{} against \simScaleThreeAcc{} for three and \simScaleOneAcc{} for one, so on this
-benchmark the descriptor still has headroom. Section~\ref{Sec65} finds the same message from the opposite
-direction on MNIST, where \emph{fewer} pyramid levels are better, and we return to what the two results together
-imply.
+competitor with ten images per class. The scale sweep suggests four dyadic scales reach \simScaleFourAcc{} against
+\simScaleThreeAcc{} for three and \simScaleOneAcc{} for one, but the variation is of the same order as the
+replication noise of Section~\ref{Sec67} and we do not read an optimum into it. Section~\ref{Sec65} settles the
+question the other way on MNIST: there the number of scales is not resolvable at \nAblReps{} replications, and the
+one scale family that \emph{is} resolvable is the pyramid, where dropping the finest level costs accuracy rather
+than gaining it.
 
 \begin{table}[t]
 \caption{Simulation study, mean ACC over 200 replications with a 95\% bootstrap interval. The first column is the
