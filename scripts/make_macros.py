@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Turn the result tables into LaTeX macros.
 
 Every number quoted in ``paper/main.tex`` is a macro defined here, so the
@@ -137,6 +137,11 @@ def main() -> int:
                                               dtype=np.uint8)).n_features_), 0)
     except Exception as exc:  # pragma: no cover
         NOTES.append(f"could not compute nFeatures: {exc}")
+
+    # ------------------------------------------------------------------ #
+    # misc constants used in prose
+    # ------------------------------------------------------------------ #
+    define("nBopBins", "24")   # 4! permutations of a 2x2 block
 
     # ------------------------------------------------------------------ #
     # theory
@@ -443,6 +448,32 @@ def main() -> int:
             define(f"rep{key}P", pval(float(r["deg_p_wilcoxon"])))
 
     # ------------------------------------------------------------------ #
+    # Holm thresholds across the family of replication tests, and the set that
+    # survives.  Computed, not quoted by hand: an earlier draft did the
+    # arithmetic in the text, got it wrong, and under-reported its own result.
+    # ------------------------------------------------------------------ #
+    fam = []
+    for ds in ("mnist", "cifar10"):
+        rp = read(f"replication_{ds}_summary")
+        if rp is None:
+            continue
+        for _, r in rp.iterrows():
+            fam.append((ds, str(r["descriptor"]), str(r["clusterer"]),
+                        float(r["deg_p_wilcoxon"])))
+    if fam:
+        fam.sort(key=lambda x: x[3])
+        n_tests = len(fam)
+        define_num("nHolmTests", float(n_tests), 0)
+        survivors = [x for i, x in enumerate(fam) if x[3] <= 0.05 / (n_tests - i)]
+        define_num("nHolmSurvivors", float(len(survivors)), 0)
+        define("holmAllNonInvariant",
+               "yes" if all(s[1] in {"raw", "randproj", "hist64", "lbp"}
+                            for s in survivors) else "no")
+        for i, letter in enumerate("ABCDE"):
+            if i < len(fam):
+                define_num(f"holm{letter}", 0.05 / (n_tests - i), 5)
+
+    # ------------------------------------------------------------------ #
     # ablation, replicated: the single-run ablation of Table 4 was not
     # reproducible at the level it suggested, so the table the paper shows is
     # this one, with intervals.
@@ -493,6 +524,14 @@ def main() -> int:
         tones = [c for c in fs["condition"].unique() if c != "identity"]
         define_num(f"nFullTones{tag}", float(len(tones)), 0)
         define(f"fullToneList{tag}", ", ".join(sorted(tones)).replace("_", "\\_"))
+        # Degradation at full scale, per descriptor.  This is the quantity the
+        # paper used to assert was "unchanged" from the subsample; it is not, and
+        # on MNIST MSOCD is the descriptor that loses most.
+        for name in ("msocd", "raw", "rank", "lbp"):
+            cl = fs[(fs["descriptor"] == name) & (fs["condition"] == "identity")]["acc"].mean()
+            tn = fs[(fs["descriptor"] == name) & (fs["condition"].isin(tones))]["acc"].mean()
+            if np.isfinite(cl) and np.isfinite(tn):
+                define_num(f"fullDeg{name.capitalize()}{tag}", float(cl - tn), 3)
         # How much each descriptor moves when the sample goes from the
         # subsample of Section 5.1 to the full release: the paper used to claim
         # the degradation pattern is "unchanged", which is false for two of the

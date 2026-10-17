@@ -1,4 +1,4 @@
-﻿%-------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
 % Communications in Statistics -- Simulation and Computation
 % Taylor & Francis "interact" layout, APA reference style
 %
@@ -84,9 +84,9 @@ increasing tone map; we prove this and give a finite-sample stability bound. A r
 small benchmark, MNIST and CIFAR-10. In the simulation, where competitors are not normalised, \msocd{} reaches
 ACC \simidentityMsocdAcc{} against \simidentityRankAcc{} for the rank baseline; both are unmoved by the tone map.
 On real data it is cheap but not free: no cost on colour images, where \msocd{} leads at \accMSOCDCifarClean{},
-but a clear deficit on greyscale, where HOG reaches \accHogMnistClean{} against \accMSOCDMnistClean{}. A paired
-study of \nRepsMnist{} replications shows the tone-map effect is at most $0.012$, resolvable only for descriptors
-lacking invariance. The benefit is established by theory and simulation, not by these benchmarks.
+but a clear deficit on greyscale, where HOG reaches \accHogMnistClean{} against \accMSOCDMnistClean{}. Of
+\nHolmTests{} tone-map contrasts, five survive a Holm correction and all belong to descriptors with no invariance
+mechanism. The benefit is established by theory and simulation, not by these benchmarks.
 \end{abstract}
 
 \begin{keywords}
@@ -127,8 +127,8 @@ at every scale of a dyadic family and every cell of a spatial pyramid.
       rank analogue of the autocorrelation function and therefore a copula dependence summary.
 \end{enumerate}
 The same three blocks are evaluated at a spatial pyramid of $1\times1$, $2\times2$ and $4\times4$ cells, which
-matters more than one might expect: on MNIST the spatial pyramid is worth \ablGlobalMnistClean{} $\to$
-\ablFullMnistClean{} ACC, far more than any individual block.
+matters more than one might expect: on MNIST the spatial pyramid is worth \ablRepGlobalClean{} $\to$
+\ablRepFullClean{} ACC in the replicated ablation of Section~\ref{Sec65}, far more than any individual block.
 
 The contribution is fourfold.
 \begin{enumerate}
@@ -137,8 +137,8 @@ pointwise map (Theorem~\ref{Thm1}), not merely to the specific augmentations use
 coordinatewise and exactly, so no approximation or tolerance is involved; the only caveat is 8-bit storage, which
 we treat explicitly.
 \item \textbf{A finite-sample stability bound.} A $2\times2$ block can only change its ordinal pattern if two of its
-intensities are within $2\varepsilon$ of each other. This yields a total variation bound that is both sharp enough
-to be useful and simple enough to check numerically (Theorem~\ref{Thm2} and Corollary~\ref{Cor1}), and it covers
+intensities are within $2\varepsilon$ of each other. This yields a total variation bound that is simple enough
+to check numerically (Theorem~\ref{Thm2} and Corollary~\ref{Cor1}), and it covers
 quantisation, additive noise and clipping in one statement.
 \item \textbf{A complete characterisation of the decreasing case.} Under a strictly decreasing map the descriptor
 is equivariant rather than invariant, and the residual error is exactly the fraction of blocks that contain a tie
@@ -156,9 +156,11 @@ competitor is \bestMnistClean{} on MNIST with ACC \bestMnistCleanAcc{} and \best
 \bestCifarCleanAcc{}, against \accMSOCDMnistClean{} and \accMSOCDCifarClean{} for \msocd{}: first on CIFAR-10,
 but only \rankMSOCDMnistClean{}th on MNIST. In the controlled simulation, where the competing descriptors are not
 normalised, what decides the ordering under a tone map is neither the accuracy on clean data nor the
-dimensionality, but \emph{how much invariance the descriptor has built in}: \msocd{} and the rank baseline have
-exact invariance and are the only ones that do not move, HOG has approximate invariance through L2-Hys block
-normalisation, and raw pixels have none. The exact invariance of \msocd{} is therefore not a niche property; it is
+dimensionality, but \emph{how much invariance the descriptor has built in}: \msocd{} and the rank baseline
+are the only two with exact invariance there, and they are the only ones that do not move, while raw pixels
+and the intensity histogram have none. HOG is not part of the simulation --- its approximate invariance
+through L2-Hys block normalisation is tested on the two benchmarks instead --- and Section~\ref{Sec64} reads
+its benchmark behaviour that way. The exact invariance of \msocd{} is therefore not a niche property; it is
 the quantity the simulation rewards, and supplying it by construction is one way to obtain it, at a cost on clean
 greyscale data that Section~\ref{Sec64} quantifies rather than conceals.
 
@@ -256,12 +258,11 @@ For colour images every block is computed per channel and the results concatenat
 Writing $I=(I_R,I_G,I_B)$ and applying a strictly increasing $g$ to each channel, the per-channel descriptor is
 invariant, whereas the luminance projection $\ell = 0.299 I_R + 0.587 I_G + 0.114 I_B$ is not: for a general
 strictly increasing $g$, $0.299\,g(I_R)+0.587\,g(I_G)+0.114\,g(I_B) \neq g(\ell)$ and the ordering of $\ell$ is not
-preserved. The measured change under the same maps is zero for both variants in floating point, and in 8-bit
-storage the per-channel variant moves \quantMsocdrgb{} against \quantMsocd{} for the single-channel one
-(Table~S1): the projection is not invariant in exact arithmetic either way, but it also does not
-*restore* the invariance that per-channel construction provides, and it triples the number of bins in which
-rounding can act. We therefore use per-channel construction throughout and make no claim that it is the cheaper
-option; it is the one that preserves the theorem.
+preserved. The point is arithmetic and needs no experiment to settle, and we ran none that isolates it: the
+per-channel and single-channel columns of Table~S1 are computed on CIFAR-10 and on MNIST respectively, so their
+8-bit figures differ by dataset and by dimensionality as much as by the projection and we do not compare them. An
+earlier draft did compare them and drew the wrong conclusion. We use per-channel construction throughout, and we
+report it as a design decision forced by Theorem~\ref{Thm1} rather than as a measured improvement.
 
 \subsection{Computation}
 \label{Sec24}
@@ -396,9 +397,10 @@ standard texture descriptor; the exceedance block of \msocd{} is the count-value
 and the block pattern block is its full-permutation generalisation. Gradient orientation histograms
 \citep{dalal2005} and Gabor energies \citep{jain1991} are the classical alternatives, and both are sensitive to
 tone maps. \citet{zabih1994} introduced the rank and census transforms, which replace each intensity by its order
-within a neighbourhood and are the direct ancestors of the ordinal construction used here; \citet{aubry2014}
-analyse the invariance properties of these descriptor families, and show that the rank-based
-descriptors are the only ones that are exactly invariant to monotone intensity changes; our contribution is to
+within a neighbourhood and are the direct ancestors of the ordinal construction used here. That rank-based
+descriptors are exactly invariant to monotone intensity changes follows from the definition --- replacing
+each intensity by its rank cannot change when two intensities cross --- and for our construction it is
+Theorem~\ref{Thm1}; our contribution is to
 build a multi-scale descriptor entirely from such statistics, and to quantify what that costs.
 
 \paragraph{Copulas and rank dependence.}
@@ -445,8 +447,8 @@ $8\times8$ pixels and ten classes. This is the small real dataset: it is fast en
 with four clustering algorithms, and small enough that the ordinal structure of a $2\times2$ block is a
 substantial fraction of the available information.
 
-\emph{MNIST} (\texttt{mnist}) and \emph{CIFAR-10} (\texttt{cifar10}). The complete releases: \nMnist{}
-$28\times28$ greyscale images and \nCifar{} $32\times32$ colour images, ten classes each. No train/test split is
+\emph{MNIST} (\texttt{mnist}) and \emph{CIFAR-10} (\texttt{cifar10}). The complete releases: \nFullMnist{}
+$28\times28$ greyscale images and \nFullCifar{} $32\times32$ colour images, ten classes each. No train/test split is
 used, because the task is unsupervised; the CIFAR-10 figure therefore uses all \nCifar{} images. The main
 factorial runs on a class-balanced subsample of \nMain{} images so that the $O(n^2)$ clustering back-ends remain
 affordable, and Section~\ref{Sec68} repeats the comparison at full scale on the complete releases.
@@ -481,9 +483,10 @@ ablation of the descriptor's value), a global $64$-bin intensity histogram, a Ga
 pixels, mean Gabor energies over two frequencies and four orientations, multi-radius uniform local binary
 patterns, and histograms of oriented gradients. Gabor energies are reported on the small benchmark only: their
 filter bank is applied per image, which costs about a second per thousand images, and they add nothing that HOG
-and LBP do not already cover. Two MSOCD variants are also carried through the analysis: a grayscale variant, to
-isolate the colour effect of Section~\ref{Sec23}, and a set of block, pyramid and scale-count ablations
-(Section~\ref{Sec65}).
+and LBP do not already cover. A set of block, pyramid and scale-count ablations of \msocd{} is also carried
+through the analysis (Section~\ref{Sec65}); the per-channel colour variant appears in the theory table
+(Table~S1) only, where it is used to state Theorem~\ref{Thm1} for colour images, and is not part of the
+benchmark comparison.
 
 \subsection{Embedding and clustering}
 \label{Sec54}
@@ -498,7 +501,7 @@ materialised at once.
 
 The clustering algorithm is treated as a design factor, not as a modelling choice, because a descriptor is only
 useful if it survives several clustering principles. Four families are used: $k$-means with $k$-means++ seeding
-and ten restarts; a Gaussian mixture with diagonal covariances fitted by EM; agglomerative clustering with the
+and fifty restarts; a Gaussian mixture with diagonal covariances fitted by EM; agglomerative clustering with the
 Ward criterion; and normalised spectral clustering on a symmetric $k$-nearest-neighbour graph. The number of
 clusters is set to the true number of classes for the main tables, and is also chosen from the data alone by
 maximising the average silhouette over $k=2,\dots,20$ (Section~\ref{Sec66}).
@@ -669,7 +672,7 @@ On the $8\times8$ digits the picture is the same but the margins are narrower, b
 a quarter of the image and the local statistics are coarse. \msocd{} reaches ACC \accMSOCDDigitsClean{} on the
 clean data and \accMSOCDDigitsMonotone{} averaged over the strictly increasing maps, a spread of
 \accMSOCDDigitsSpread{}; the strongest clean competitor is \bestDigitsClean{} at \bestDigitsCleanAcc{}, which
-falls to \accHogDigitsMonotone{} under the same average. The negative controls behave as predicted:
+falls to \accRandprojDigitsMonotone{} under the same average. The negative controls behave as predicted:
 \accMSOCDDigitsNoise{} under additive noise and \accMSOCDDigitsClip{} under the saturating gain, both below the
 clean figure. This is the useful role of a small benchmark --- the whole factorial, including the $O(n^2)$
 back-ends, runs in seconds, and the qualitative conclusions are already visible.
@@ -688,11 +691,11 @@ Under the strictly increasing tone maps the two benchmarks behave differently, a
 informative result in the paper. On CIFAR-10 nothing much moves: \msocd{} averages \accMSOCDCifarMonotone{}
 against \accMSOCDCifarClean{} clean, and HOG \accHogCifarMonotone{} against \accHogCifarClean{}. On MNIST,
 \msocd{} actually improves slightly, from \accMSOCDMnistClean{} to \accMSOCDMnistMonotone{} --- a spread of
-\accMSOCDMnistSpread{} across the eight maps, and the only case in the tables where a descriptor does better
-under a perturbation than without one. The gain is small but systematic and we can name its cause: a tone map
-that is stored in 8 bits merges grey levels, and the merged levels make the block-pattern histograms slightly
-smoother, which helps $k$-means. It is the same mechanism that Theorem~\ref{Thm2} bounds, seen from the other
-side.
+\accMSOCDMnistSpread{} across the eight maps. Three other descriptors move in the same direction and by a
+similar amount (Section~\ref{Sec67} gives the paired intervals), so this is not a property of \msocd{} alone
+and we no longer read a cause into it: the single-run gain is \degMSOCDMnist{}, and at \nRepsMnist{}
+replications the paired contrast is indistinguishable from zero. What survives is the description, not an
+explanation.
 
 The descriptors without an invariance mechanism are the ones that pay, but the picture is more interesting than a
 single ranking. Raw pixels lose \degRawMnist{} on MNIST, close to the largest loss of any descriptor, and the
@@ -701,8 +704,9 @@ mechanism of their own. The intensity
 histogram and LBP are numerically stable there (\degHistMnist{} and \degLbpMnist{}) but at an accuracy level
 less than half of the others (\accHistMnistClean{} and \accLbpMnistClean{} clean), so a small change in their
 already-poor partition carries no information. Among the descriptors that actually work, \msocd{} improves
-slightly (\degMSOCDMnist{}), the rank baseline and HOG stay within \degRankMnist{} and \degHogMnist{}, and raw
-pixels are the only one that clearly suffers. On CIFAR-10 the whole comparison is flat: every descriptor's
+slightly (\degMSOCDMnist{}), the rank baseline and HOG stay within \degRankMnist{} and \degHogMnist{}, and the
+two controls without an invariance mechanism --- raw pixels and the random projection --- are the ones that
+lose clearly. On CIFAR-10 the whole comparison is flat: every descriptor's
 degradation is below $0.02$, because the ordinal structure of a natural colour image is less sensitive to a
 global tone curve than the thin strokes of a handwritten digit are. Table~\ref{Tab3} should be read that way ---
 the discriminative benchmarks for the invariance question are the simulation of Section~\ref{Sec62} and MNIST,
@@ -763,8 +767,9 @@ Random projection   & \accRandprojMnistClean{} & \accRandprojMnistMonotone{} & \
 \includegraphics[width=0.98\textwidth]{figures/fig_invariance_gap_mnist.png}\\[2pt]
 \includegraphics[width=0.98\textwidth]{figures/fig_invariance_gap_cifar10.png}
 \caption{The cost of photometric distortion. Bars are ACC on clean data and averaged over the eight strictly
-increasing tone maps; the annotation is the change. \msocd{} and the rank baseline are the only descriptors whose
-annotation is near zero.}
+increasing tone maps; the annotation is the change. On CIFAR-10 no descriptor moves by as much as $0.013$ in
+either direction, so no annotation is far from zero and the benchmark is not discriminative for this question;
+the run that does separate descriptors is the replication of Table~\ref{Tab7}.}
 \label{FigGap}
 \end{figure}
 
@@ -808,6 +813,17 @@ correlogram and report the ablation as a null result for those components rather
 produced a difference twice as large as the replicated one is exactly the failure mode Section~\ref{Sec67} exists
 to catch, and we would have shipped it had we not repeated it.
 
+One contrast in this table is significant, and it belongs to an exactly invariant variant, which a careless summary
+of Table~\ref{Tab7} would contradict. The pyramid $1+2$ variant degrades by \ablRepPyrOneTwoDeg{} under the tone maps
+($p = \ablRepPyrOneTwoP$, and it survives a Holm correction across the ten variants while the other nine do not).
+Its coordinates are functions of the ordering just like those of the full descriptor, so the movement cannot come
+from the map: it comes from the same 8-bit quantisation and tie structure that Theorem~\ref{Thm2} bounds and
+Remark~\ref{Rem2} quantifies, and it is larger here because the variant carries a third of the coordinates, so the
+same absolute perturbation is a larger relative one. That is a prediction of the theory rather than a counterexample
+to it --- but it does mean that the statement ``only descriptors without an invariance mechanism move'' holds for
+the seven-descriptor comparison of Table~\ref{Tab7} and not for this ablation, and we state it that way rather than
+generalising.
+
 \begin{table}[t]
 \caption{Ablation of \msocd{} on MNIST, over \nAblReps{} independent class-balanced subsamples of $n=2000$
 ($k$-means, $n_{\mathrm{init}}=50$). ``Clean ACC'' is the mean with a percentile bootstrap 95\% interval over
@@ -850,7 +866,8 @@ partition belongs to HOG (\stabHogMnistidentity{} clean, \stabHogMnistperimagega
 inverts: \msocd{} is first under the per-image gamma at \stabMsocdCifarperimagegamma{}, multi-radius LBP leads on
 clean data at \stabLbpCifaridentity{}, and HOG --- the leader on both MNIST columns --- is last at
 \stabHogCifaridentity{}. A criterion that ranks the same descriptor first on one benchmark and last on the other,
-and that puts the intensity histogram --- the weakest descriptor in Table~\ref{Tab3} on both --- in the top three,
+and that puts the intensity histogram --- the weakest descriptor in Table~\ref{Tab3} on both --- fourth on MNIST
+and second on CIFAR-10,
 is not measuring what a practitioner wants from it. We draw the methodological conclusion rather than a ranking:
 high subsampling stability is compatible with both a good and a poor partition, and it discriminates only when
 read next to an external index. Here it would have endorsed HOG on MNIST, which happens to be the right answer
@@ -886,15 +903,22 @@ the effect being measured and would be read as a photometric effect. Confidence 
 bootstraps over replications; the test is a two-sided Wilcoxon signed-rank against no change.
 
 Table~\ref{Tab7} is the result, and it is the most important table in the paper for deciding what the benchmark
-evidence supports. Table~\ref{Tab7} reports $2 \times 7 \times 2 = 28$ signed-rank tests without a multiplicity
-correction, and the reader should adjust accordingly: at a family-wise level of $0.05$ across 28 tests the
-threshold for any single $p$-value is about $0.002$ under Holm's procedure, which leaves only the raw-pixel
-contrast on CIFAR-10 clearly significant and makes every other row a description rather than a test. We report the
-uncorrected $p$-values because they are the quantity a reader will want to combine, and we would not describe any
-result in this table as established on the strength of a value between $0.002$ and $0.05$. On MNIST the clean ordering is stable and clear --- HOG at \repHogMnistKmeansClean{} is far
+evidence supports. It reports $2 \times 7 \times 2 = 28$ signed-rank tests, and we applied Holm's procedure across
+the whole family rather than quoting the uncorrected values alone. Five contrasts survive at a family-wise level
+of $0.05$: the intensity histogram on CIFAR-10 under both back-ends ($p = 0.00006$ and $0.0011$), raw pixels on
+CIFAR-10 ($p = 0.00014$), the histogram on MNIST ($p = 0.00032$), and the random projection on CIFAR-10
+($p = 0.0014$); the corresponding Holm thresholds are \holmA{} to \holmE{}. Every one of the five belongs to a
+descriptor with no invariance mechanism of its own, and every one has the sign the thesis predicts --- the tone
+map costs accuracy. That is a stronger result than the earlier draft of this paragraph reported, which claimed
+that only the raw-pixel contrast survived; the error was in the Holm arithmetic, not in the data. The remaining
+23 contrasts, including every comparison involving \msocd{}, HOG or the rank baseline, are not distinguishable
+from zero under the correction, and we treat them as descriptions rather than tests. Uncorrected $p$-values are
+in Table~\ref{Tab7} because they are the quantities a reader will want to combine.
+
+On MNIST the clean ordering is stable and clear --- HOG at \repHogMnistKmeansClean{} is far
 ahead of \msocd{} at \repMsocdMnistKmeansClean{} and the random-projection control at
 \repRandprojMnistKmeansClean{}, with intervals of $\pm 0.015$ that do not overlap HOG's --- but the tone-map
-contrast is not distinguishable from zero for any descriptor whose accuracy is far above chance: \msocd{} gives
+contrast is not distinguishable from zero for \msocd{}, HOG or the rank baseline: \msocd{} gives
 \repMsocdMnistKmeansDeg{} with $p = \repMsocdMnistKmeansP{}$, HOG \repHogMnistKmeansDeg{} with
 $p = \repHogMnistKmeansP{}$, raw pixels \repRawMnistKmeansDeg{} with $p = \repRawMnistKmeansP{}$. The only
 significant contrasts on MNIST belong to the two descriptors with the weakest partitions, the intensity histogram
@@ -963,8 +987,9 @@ Intensity histogram & \repHistMnistWardClean & \repHistMnistWardDeg & \repHistMn
 \includegraphics[width=0.98\textwidth]{figures/fig_replication_ci.png}
 \caption{Paired tone-map contrast per descriptor with its percentile bootstrap 95\% interval over
 \nRepsMnist{} replications, for both back-ends and both benchmarks. A bar whose interval crosses the zero line is
-an effect this design cannot resolve, which is the case for every descriptor above chance on both datasets. The
-figure is the visual form of Table~\ref{Tab7}.}
+an effect this design cannot resolve at the uncorrected level; after a Holm correction across all
+\nHolmTests{} contrasts, \nHolmSurvivors{} survive and every one of them belongs to a descriptor with no
+invariance mechanism. The figure is the visual form of Table~\ref{Tab7}.}
 \label{FigRepCIs}
 \end{figure}
 
@@ -972,14 +997,23 @@ figure is the visual form of Table~\ref{Tab7}.}
 \label{Sec68}
 
 Finally, the comparison is repeated without subsampling: all \nFullMnist{} MNIST images and all \nFullCifar{}
-CIFAR-10 images, with mini-batch $k$-means. Table~\ref{Tab6} reports the result. The ordering of the clean column
-survives the change of sample size, but the degradation pattern does not, and we report that rather than the
-``unchanged'' claim of the earlier draft: \msocd{} moves from \accMSOCDMnistClean{} on the subsample to
-\fullMsocdMnistidentity{} on the full release, a gain of \fullGainMsocdMnist{}, while raw pixels move the other way
-by \fullGainRawMnist{}. At this sample size the \msocd{} row is also measurably above the rank baseline, which it
-was not on the subsample. Section~\ref{Sec51}'s subsample is therefore large enough to fix the ordering of the
-descriptors but not large enough to fix the size of every degradation, which is consistent with what
-Section~\ref{Sec67} finds about the noise floor of this pipeline.
+CIFAR-10 images, with mini-batch $k$-means. Table~\ref{Tab6} reports the result, and it is descriptive only.
+
+Two cautions govern how it may be read. First, it is not the same protocol as Table~\ref{Tab3}: the full-scale
+column is mini-batch $k$-means alone, whereas the subsample figure is a mean over four back-ends, so the two clean
+numbers are not directly comparable and we do not subtract them. Second, one pass over the full release was
+affordable once, so there is no replication here, and Section~\ref{Sec67} shows the run-to-run spread of this
+pipeline to be of the same size as the effects one would want to read from it.
+
+With those cautions, the table says something the earlier draft of this paragraph concealed. On MNIST \msocd{}
+degrades by \fullDegMsocdMnist{} under the tone maps --- the largest degradation of any descriptor in that table,
+against \fullDegRawMnist{} for raw pixels and \fullDegLbpMnist{} for LBP, which improves. That is the opposite of
+what the subsample showed and of what the invariance theorem would suggest, so it needs stating rather than
+smoothing. We cannot resolve it here: a single mini-batch run at this scale mixes the tone-map effect with the
+initialisation variance of the approximate back-end, and the sign of a difference of this size is not stable across
+the two sample sizes we have. On CIFAR-10 nothing moves by more than $0.013$ in either direction
+(\fullDegMsocdCifar{} for \msocd{}). What Table~\ref{Tab6} supports is the clean ordering --- \msocd{} ahead of the
+rank baseline and of raw pixels on both releases --- and not a claim about degradation.
 
 \begin{table}[t]
 \caption{Full-scale runs. Mini-batch $k$-means on every image of each release. ``Tone maps'' is the mean over the
@@ -1043,7 +1077,7 @@ all it has the sign the theory predicts.
 \paragraph{The spatial pyramid is the design decision that matters.}
 Our initial, spatially pooled construction --- the obvious multi-scale ordinal histogram --- was beaten on MNIST
 by a global rank transform reduced by PCA, that is, by the trivial invariant baseline. Adding a $1+2+4$ spatial
-pyramid moved it from \ablGlobalMnistClean{} to \ablFullMnistClean{} ACC, at no cost in runtime and no loss of
+pyramid moved it from \ablRepGlobalClean{} to \ablRepFullClean{} ACC, at no cost in runtime and no loss of
 invariance, because a rank-based summary of a cell is as invariant as a rank-based summary of the image. We
 report this prominently because it is the kind of result that is easy to omit and that a reader reimplementing
 the method most needs.
@@ -1060,12 +1094,18 @@ coordinatewise whatever the block set, and the ablation changes which coordinate
 they guarantee. We would rather report a component as unresolved than tune the block set on the benchmark and
 present the result as a design.
 
-\paragraph{Invariance is not universally desirable.}
-The negative controls are not decoration. Under inversion, \msocd{} scores \accMSOCDMnistInv{} on MNIST, well
-below its clean figure, because a strictly decreasing map reverses every ordering and the descriptor faithfully
-reports a different image. Under a saturating gain it scores \accMSOCDMnistClip{}: the map is increasing but not
-injective, so information is genuinely destroyed. A descriptor that appeared robust to these as well would be
-suspicious, and the fact that \msocd{} is not is evidence that it is measuring what it claims to measure.
+\paragraph{Inversion is not the control we thought it was.}
+Remark~\ref{Rem2} says what should happen under a strictly decreasing map, and it predicts more than we first
+credited it with. For a block with no ties, inversion maps each pattern to its reversal, so the block-pattern
+histogram is permuted by a fixed permutation of its $\nBopBins{}$ bins, the exceedance count $k$ goes to $8-k$, and
+the rank autocorrelation is unchanged. A permutation of coordinates that is the same for every image is an isometry:
+after standardisation and PCA the clustering sees the same geometry, and the partition is identical. Inversion
+therefore cannot change the result except through blocks that contain ties, and on MNIST \tieFreeMean{} of blocks
+are tie-free, which is where the small residual comes from. What the experiment then shows is a prediction
+confirmed, not a failure: \msocd{} scores \accMSOCDMnistInv{}, \accMSOCDMnistInvGain{} above its clean figure,
+and the difference between the two is the tie component that Remark~\ref{Rem2} isolates. The saturating gain is the
+genuine negative control, because it is increasing but not injective: information is destroyed rather than
+permuted, and \msocd{} scores \accMSOCDMnistClip{}, below its clean figure, as it should.
 
 \paragraph{Limitations.}
 Five should be stated. First, the comparison is against classical descriptors, not against learned
