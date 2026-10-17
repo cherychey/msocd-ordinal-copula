@@ -1,4 +1,4 @@
-# Byte-compiled / caches
+﻿# Byte-compiled / caches
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -37,6 +37,7 @@ notebooks/.ipynb_checkpoints/
 paper/overleaf/
 paper/overleaf.zip
 paper/overleaf-preview.pdf
+paper/supplement-preview.pdf
 
 # Backup of the paper's tables taken by notebooks/07_produksi_csv.ipynb when it
 # runs in quick mode
