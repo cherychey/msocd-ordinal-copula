@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Turn the result tables into LaTeX macros.
 
 Every number quoted in ``paper/main.tex`` is a macro defined here, so the
@@ -93,6 +93,20 @@ def define(name: str, value: str) -> None:
             "letters-only; TeX would read the tail as ordinary text"
         )
     MACROS[safe] = value
+
+
+def pval(p: float) -> str:
+    """A p-value for a table cell.
+
+    ``p = 0.00`` is not a p-value, it is a rounding artefact: the smallest
+    attainable value of a 20-replication signed-rank test is 2/2^20.  Anything
+    below the conventional 0.01 is reported as an inequality instead.
+    """
+    if p is None or not np.isfinite(p):
+        return "--"
+    if p < 0.01:
+        return "$<$0.01"
+    return f"{p:.2f}"
 
 
 def define_num(name: str, value: float, digits: int = 3) -> None:
@@ -426,7 +440,7 @@ def main() -> int:
             define_num(f"rep{key}Deg", float(r["deg_mean"]), 3)
             define_num(f"rep{key}DegLo", float(r["deg_lo"]), 3)
             define_num(f"rep{key}DegHi", float(r["deg_hi"]), 3)
-            define_num(f"rep{key}P", float(r["deg_p_wilcoxon"]), 2)
+            define(f"rep{key}P", pval(float(r["deg_p_wilcoxon"])))
 
     # ------------------------------------------------------------------ #
     # ablation, replicated: the single-run ablation of Table 4 was not
@@ -449,7 +463,7 @@ def main() -> int:
             define_num(f"ablRep{key}Hi", float(r["acc_clean_hi"]), 3)
             define_num(f"ablRep{key}Delta", float(r["acc_clean_mean"]) - base_acc, 3)
             define_num(f"ablRep{key}Deg", float(r["deg_mean"]), 3)
-            define_num(f"ablRep{key}P", float(r["deg_p_wilcoxon"]), 2)
+            define(f"ablRep{key}P", pval(float(r["deg_p_wilcoxon"])))
 
     # ------------------------------------------------------------------ #
     # full scale
