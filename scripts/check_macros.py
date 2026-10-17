@@ -66,6 +66,7 @@ BUILTIN = {
     "vbox", "noindent", "par", "relax", "protect", "expandafter",
     "makeatletter", "makeatother", "newtheorem", "path", "sloppy",
     "fussy", "raggedright", "clearpage", "newpage", "vfill", "hfill",
+    "setcounter", "addtocounter", "value", "arabic", "roman", "alph",
     "TeX", "LaTeX", "LaTeXe", "BibTeX", "TeXLive", "today",
     "addlinespace", "pm", "mp", "textnormal", "mathnormal", "bm",
     "boldsymbol", "shortstack", "tablenote", "setlength", "addtolength",

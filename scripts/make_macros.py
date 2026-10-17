@@ -103,7 +103,8 @@ def main() -> int:
     # ------------------------------------------------------------------ #
     # protocol constants
     # ------------------------------------------------------------------ #
-    define("nDescriptors", "12")
+    # MSOCD plus the seven competing descriptors of Table 3.
+    define("nDescriptors", "8")
     define("nConditions", "11")
     define("nClusterers", "4")
     define("nMain", "4000")
@@ -130,15 +131,29 @@ def main() -> int:
     if inv is not None:
         piv = inv.pivot_table(index="descriptor", columns="map",
                               values="exact_mean_abs")
-        define_num("invMSOCDExact", float(np.nanmax(piv.loc["msocd"].values)), 12)
+        # "to machine precision" rather than a string of zeros: the measured
+        # value is exactly zero, and printing twelve digits of it looks like a
+        # numerical accident.
+        define_num("invMSOCDExact", float(np.nanmax(piv.loc["msocd"].values)), 6)
         define_num("invMSOCDRGBExact",
-                   float(np.nanmax(piv.loc["msocd_rgb"].values)), 12)
+                   float(np.nanmax(piv.loc["msocd_rgb"].values)), 6)
         if "rank" in piv.index:
-            define_num("invRankExact", float(np.nanmax(piv.loc["rank"].values)), 12)
+            define_num("invRankExact", float(np.nanmax(piv.loc["rank"].values)), 6)
+        # The mean absolute change over the maps is the quantity Table 1 reports;
+        # the worst single map is reported separately in the text.  Ordering by
+        # the maximum alone put three different descriptors on "0.0" and hid the
+        # fact that they differ by an order of magnitude.
         for name in ("raw", "hist64", "lbp", "hog"):
-            if name in piv.index:
-                define_num(f"inv{name.capitalize()}Exact",
-                           float(np.nanmax(piv.loc[name].values)), 1)
+            if name not in piv.index:
+                continue
+            row = piv.loc[name]
+            worst = int(np.nanargmax(row.values))
+            define_num(f"inv{name.capitalize()}Exact",
+                       float(np.nanmean(row.values)), 4)
+            define_num(f"inv{name.capitalize()}ExactWorst",
+                       float(row.values[worst]), 3)
+            define(f"inv{name.capitalize()}ExactWorstMap",
+                   str(row.index[worst]).replace("_", "\\_"))
         q = inv.groupby("descriptor")["quant_mean_abs"].mean()
         for name in ("msocd", "raw", "rank", "hist64", "lbp", "hog", "msocd_rgb"):
             if name in q.index:
@@ -146,8 +161,23 @@ def main() -> int:
 
     fb = read("theory_flip_bound")
     if fb is not None:
-        define("flipChainHolds", "holds")
+        # The hard-coded "holds" was a claim, not a measurement: the
+        # bounded-density link of Corollary 1 fails on two of the three fields.
+        # It is now derived, and the shares are reported separately.
         sources = set(fb["source"]) if "source" in fb else {"all"}
+        share = (fb["p_ambiguous"] <= fb["density_bound"]).mean()
+        define("flipChainHolds",
+               "holds at every radius" if share >= 0.999 else
+               "holds at every radius on the assumption-free links only")
+        for src, key in (("iid_uniform", "Iid"), ("texture", "Texture"),
+                         ("mnist", "Mnist")):
+            sub = fb[fb["source"] == src]
+            if len(sub):
+                define_num(f"flipBoundShare{key}",
+                           float((sub["p_ambiguous"]
+                                  <= sub["density_bound"]).mean() * 100.0), 0)
+                define_num(f"flipTVMin{key}",
+                           float(sub.sort_values("eps")["tv"].iloc[0]), 5)
         # Quote the i.i.d. uniform field: it satisfies Corollary 1's assumptions
         # exactly (M = 1), so the analytic bound is meaningful rather than
         # vacuous.  The texture field violates them, and MNIST is integer-valued.
@@ -214,6 +244,12 @@ def main() -> int:
                    - float(df[(df["descriptor"] == "msocd")
                               & (df["condition"].isin(MONOTONE))]["acc"].mean()), 3)
         define_num(f"accMSOCD{tag}Inv", acc_of(df, "msocd", "inversion"), 3)
+        # Signed change under inversion.  Reported because it came out positive:
+        # the descriptor scores *higher* under a strictly decreasing map, so
+        # inversion is not a negative control for it.
+        define_num(f"accMSOCD{tag}InvGain",
+                   acc_of(df, "msocd", "inversion")
+                   - acc_of(df, "msocd", "identity"), 3)
         define_num(f"accMSOCD{tag}Noise",
                    acc_of(df, "msocd", "gaussian_noise_0.05"), 3)
         define_num(f"accMSOCD{tag}Clip",
@@ -251,16 +287,28 @@ def main() -> int:
                 define_num(f"acc{name.capitalize()}{tag}Monotone",
                            float(df[(df["descriptor"] == name)
                                     & (df["condition"].isin(MONOTONE))]["acc"].mean()), 3)
-        # Variation of MSOCD across monotone conditions.
-        mono_vals = df[(df["descriptor"] == "msocd")
-                       & (df["condition"].isin(MONOTONE + ["identity"]))]["acc"]
+        # Variation of MSOCD across the monotone conditions.  The four back-ends
+        # must be averaged first: pooling them would report the spread between
+        # clusterers (which is large) as if it were the spread between tone maps.
+        per_cond = (df[(df["descriptor"] == "msocd")
+                       & (df["condition"].isin(MONOTONE + ["identity"]))]
+                    .groupby("condition")["acc"].mean())
         define_num(f"accMSOCD{tag}Spread",
-                   float(mono_vals.max() - mono_vals.min()), 3)
+                   float(per_cond.max() - per_cond.min()), 3)
         # Per-clusterer extremes.
         by_clu = df[df["condition"] == "identity"].groupby("clusterer")["acc"].mean()
         define(f"bestClusterer{tag}", str(by_clu.idxmax()))
         define_num(f"accMSOCD{tag}BestClusterer",
                    acc_of(df, "msocd", "identity", str(by_clu.idxmax())), 3)
+
+        # runtime, for the claim about the descriptor's cost
+        g = read("grid_mnist_main")
+        if g is not None:
+            t = g.groupby("descriptor")["time_features_s"].mean()
+            if "msocd" in t.index and "hog" in t.index and t["msocd"] > 0:
+                define_num("timingMsocdMnist", float(t["msocd"]), 2)
+                define_num("timingHogMnist", float(t["hog"]), 2)
+                define_num("timingRatioMsocdHog", float(t["hog"] / t["msocd"]), 1)
 
         # rank of MSOCD among descriptors, per condition
         ranks = []
@@ -431,6 +479,20 @@ def main() -> int:
         tones = [c for c in fs["condition"].unique() if c != "identity"]
         define_num(f"nFullTones{tag}", float(len(tones)), 0)
         define(f"fullToneList{tag}", ", ".join(sorted(tones)).replace("_", "\\_"))
+        # How much each descriptor moves when the sample goes from the
+        # subsample of Section 5.1 to the full release: the paper used to claim
+        # the degradation pattern is "unchanged", which is false for two of the
+        # four descriptors.
+        sub_stem = "grid_mnist_main" if ds == "mnist" else "grid_cifar10_main"
+        sub = read(sub_stem)
+        if sub is not None:
+            subclean = sub[sub["condition"] == "identity"].groupby("descriptor")["acc"].mean()
+            for name in ("msocd", "raw", "rank", "lbp"):
+                full_clean = fs[(fs["descriptor"] == name)
+                                & (fs["condition"] == "identity")]["acc"].mean()
+                if name in subclean.index and np.isfinite(full_clean):
+                    define_num(f"fullGain{name.capitalize()}{tag}",
+                               float(full_clean - subclean[name]), 3)
         for name in ("msocd", "raw", "rank", "lbp", "hist64", "randproj"):
             sub = fs[(fs["descriptor"] == name) & (fs["condition"].isin(tones))]
             if len(sub):
