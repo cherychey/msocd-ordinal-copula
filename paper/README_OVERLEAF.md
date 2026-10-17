@@ -21,6 +21,25 @@ is inlined into `main.tex`. Upload the zip at
 needed. See `paper/overleaf/CARA_UPLOAD.md` for the same instructions in
 Indonesian, shipped inside the bundle.
 
+## The supplement
+
+`paper/supplement.tex` holds the material the journal page budget does not allow
+in the main text: the per-descriptor invariance table and its figure (Table S1,
+Figure S1), the cluster-stability table and its figure (Table S2, Figure S2), the
+single-run ablation kept for comparison (Table S3), and the full-scale
+confirmation runs (Table S4).
+
+It is deliberately **standalone**: it uses plain `article.cls`, so it compiles
+without `interact.cls` and can be produced as a separate PDF for submission. The
+main text refers to its objects by literal number (`Table~S1`) rather than by
+`\ref`, because the two documents are compiled separately and LaTeX cannot
+resolve a reference across them. If the journal asks for a single merged PDF,
+change those literals back to `\ref` after merging the two files.
+
+> If you later move an object between the two documents, update both the literal
+> `S`-number in `main.tex` and the `\label` in `supplement.tex`. Nothing checks
+> this automatically; it is the one place where a number can drift by hand.
+
 The bundle is a build artefact and is **not** committed (see `.gitignore`);
 regenerate it after any change to the tables or the macros. It contains only the
 ten figures the manuscript actually includes.

@@ -131,11 +131,23 @@ def main(argv: list[str] | None = None) -> int:
     (OUT / "main.tex").write_text(bundled, encoding="utf-8", newline="\n")
     shutil.copy2(bib_path, OUT / "references.bib")
 
-    # Copy only the figures the manuscript actually includes: results/figures
-    # also holds the supplementary plots, and shipping them would triple the zip.
+    # The supplementary material is a separate, standalone document: it uses the
+    # plain article class so that it compiles without interact.cls.  Its macros
+    # are inlined the same way, so it does not need numbers.tex either.
+    supp_path = PAPER / "supplement.tex"
+    if supp_path.exists():
+        supp = supp_path.read_text(encoding="utf-8")
+        if "\\input{numbers}" in supp:
+            supp = inline_numbers(supp, numbers_tex)
+        (OUT / "supplement.tex").write_text(supp, encoding="utf-8", newline="\n")
+
+    # Copy only the figures actually included: results/figures also holds plots
+    # that never reach the PDF, and shipping them would bloat the zip.  Both
+    # documents are scanned, because the supplement now owns two of the figures.
+    sources = bundled + (supp if "supp" in dir() else "")
     wanted = sorted({m.group(1) for m in
                      re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}",
-                                 bundled)})
+                                 sources)})
     missing: list[str] = []
     figures: list[Path] = []
     for rel in wanted:
@@ -160,6 +172,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  main.tex         {len(bundled) / 1024:.1f} KiB "
           f"({macros} macro tertanam, \\input{{numbers}} dihapus)")
     print(f"  references.bib   {bib_path.stat().st_size / 1024:.1f} KiB")
+    if (OUT / "supplement.tex").exists():
+        print(f"  supplement.tex   {(OUT / 'supplement.tex').stat().st_size / 1024:.1f} KiB "
+              "(compile separately; uses article.cls, not interact.cls)")
     print(f"  figures/         {len(figures)} berkas (hanya yang dirujuk naskah)")
     print(f"  CARA_UPLOAD.md")
 

@@ -1,0 +1,172 @@
+% ---------------------------------------------------------------------------
+% Supplementary material for "Invariance Is Not Free".
+%
+% This file is deliberately standalone: it uses the plain article class so that
+% it compiles without interact.cls, which cannot be redistributed. Number the
+% floats S1, S2, ... and keep every object here referenced from the main text by
+% its literal S-number.
+%
+%   pdflatex supplement
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage[margin=1cm]{caption}
+
+% Same float numbering as the main text, prefixed with S.
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% The generated macros: these are the same values the main text quotes.
+\input{numbers}
+
+\newcommand{\msocd}{\textsc{msocd}}
+\newcommand{\TV}{\mathrm{TV}}
+
+\title{Supplementary material for\\[2pt]
+       \emph{Invariance Is Not Free: A Multi-Scale Ordinal--Copula Descriptor for\\
+       Photometrically Robust Clustering}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This supplement holds the material that the main text refers to as Table~S1, Table~S2, Figure~S1 and
+Figure~S2. Nothing here is needed to follow the argument; every number quoted in the main text is also
+generated from the same CSV files, and the repository contains the scripts that produce them.
+
+\section*{S1\quad Change of each descriptor under strictly increasing tone maps}
+
+\begin{table}[h]
+\caption{Change of each descriptor under strictly increasing tone maps. ``Exact'' evaluates the map in floating
+point, where Theorem~1 predicts exactly zero for ordinal descriptors; ``8-bit'' stores the result as a
+$255$-level image, which is what a real pipeline does. Values are means over the six maps and $3000$ MNIST
+images; smaller is better.}
+\label{Tab1}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Descriptor & Exact (float) & 8-bit storage \\
+\midrule
+\msocd{}                      & \invMSOCDExact{}   & \quantMsocd{} \\
+\msocd{} (RGB, CIFAR-10)      & \invMSOCDRGBExact{} & \quantMsocdrgb{} \\
+Rank pixels                   & \invRankExact{}    & \quantRank{} \\
+Raw pixels                    & \invRawExact{}     & \quantRaw{} \\
+Intensity histogram           & \invHistExact{}  & \quantHist{} \\
+LBP (multi-radius)            & \invLbpExact{}     & \quantLbp{} \\
+HOG                           & \invHogExact{}     & \quantHog{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig_invariance.png}
+\caption{Theorem~1 in one picture. Bars are the mean absolute change of each descriptor under the six
+strictly increasing tone maps, on a logarithmic scale, evaluated in floating point (left bar of each pair) and
+after storing the result as an 8-bit image (right bar). \msocd{} and the rank baseline are annotated ``exact 0'':
+they do not change at all. Raw pixels change by up to $115$ grey levels, an order of magnitude above
+anything else.}
+\label{FigInvariance}
+\end{figure}
+
+\section*{S2\quad Cluster stability and the data-driven number of clusters}
+
+\begin{table}[h]
+\caption{Cluster stability (mean ARI between two overlapping $80\%$ subsamples clustered independently, 20 pairs)
+on both benchmarks, and the number of clusters chosen from the data by silhouette. Both datasets, class-balanced
+subsample of \nMain{}. The stability column is not monotone in accuracy: the ranking differs between the two
+datasets and, on MNIST, puts HOG first while \msocd{} is second.}
+\label{Tab5}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Stability (clean)} & \multicolumn{2}{c}{Stability (per-image $\gamma$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Descriptor & MNIST & CIFAR-10 & MNIST & CIFAR-10 \\
+\midrule
+\msocd{}            & \stabMsocdMnistidentity{} & \stabMsocdCifaridentity{} & \stabMsocdMnistperimagegamma{} & \stabMsocdCifarperimagegamma{} \\
+HOG                 & \stabHogMnistidentity{}   & \stabHogCifaridentity{}   & \stabHogMnistperimagegamma{}   & \stabHogCifarperimagegamma{} \\
+Raw pixels          & \stabRawMnistidentity{}   & \stabRawCifaridentity{}   & \stabRawMnistperimagegamma{}   & \stabRawCifarperimagegamma{} \\
+Rank pixels         & \stabRankMnistidentity{}  & \stabRankCifaridentity{}  & \stabRankMnistperimagegamma{}  & \stabRankCifarperimagegamma{} \\
+Intensity histogram & \stabHistMnistidentity{}  & \stabHistCifaridentity{}  & \stabHistMnistperimagegamma{}  & \stabHistCifarperimagegamma{} \\
+LBP                 & \stabLbpMnistidentity{}   & \stabLbpCifaridentity{}   & \stabLbpMnistperimagegamma{}   & \stabLbpCifarperimagegamma{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/fig_stability_mnist.png}
+\caption{Left: cluster stability against whether the data-driven choice of $k$ recovers the true number of
+classes. Right: stability by descriptor. A descriptor can reach a respectable ACC by fitting sampling noise;
+the stability axis is meant to separate that case from genuine structure, and --- as Section~6.6 of the main text
+concludes --- on these two benchmarks it does not do so reliably.}
+\label{FigStab}
+\end{figure}
+
+\section*{S3\quad The single-run ablation}
+
+Table~\ref{TabAbl} is the ablation as it was first produced: one clustering pass over a class-balanced subsample of
+$n=4000$, $k$-means with $n_{\mathrm{init}}=50$. It is reproduced here because the main text's Table~4 replaces it,
+and because the difference between the two is itself the point: over 20 replications the block-pattern-only
+variant is \ablRepBopClean{} against \ablRepFullClean{} for the full descriptor, a gap whose intervals overlap,
+whereas this single run puts the same two variants at \ablBopMnistClean{} and \ablFullMnistClean{}. A reader who
+wants to see how a $0.08$ difference arose from one drawing, and then disappeared, has both tables.
+
+\begin{table}[h]
+\caption{The single-run ablation, $n=4000$, one clustering pass, $k$-means with $n_{\mathrm{init}}=50$. Compare
+Table~4 of the main text, which is the same design over 20 replications.}
+\label{TabAbl}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Variant & Clean ACC & Tone-map ACC \\
+\midrule
+\msocd{} (full)              & \ablFullMnistClean{}   & \ablFullMnistMonotone{} \\
+no spatial pyramid           & \ablGlobalMnistClean{} & \ablGlobalMnistMonotone{} \\
+pyramid $1+2$ only           & \ablPyrOneTwoMnistClean{}  & \ablPyrOneTwoMnistMonotone{} \\
+block patterns only          & \ablBopMnistClean{}    & \ablBopMnistMonotone{} \\
+exceedance only              & \ablExcMnistClean{}    & \ablExcMnistMonotone{} \\
+rank autocorrelation only    & \ablRacMnistClean{}    & \ablRacMnistMonotone{} \\
+without permutation entropy  & \ablNoentMnistClean{}  & \ablNoentMnistMonotone{} \\
+1 scale                      & \ablKOneMnistClean{}   & \ablKOneMnistMonotone{} \\
+2 scales                     & \ablKTwoMnistClean{}   & \ablKTwoMnistMonotone{} \\
+4 scales                     & \ablKFourMnistClean{}  & \ablKFourMnistMonotone{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S4\quad Full-scale confirmation runs}
+
+\begin{table}[h]
+\caption{Full-scale runs on the complete releases, including the exact-$k$-means confirmation on MNIST that the
+main text's Table~6 refers to but does not print. Mini-batch entries are the ones repeated in Table~6.}
+\label{TabFull}
+\centering
+\begin{tabular}{llcc}
+\toprule
+Dataset & Back-end & Condition & ACC \\
+\midrule
+MNIST & mini-batch & clean & \fullMsocdMnistidentity{} \\
+MNIST & mini-batch & tone maps & \fullMsocdMnistTones{} \\
+CIFAR-10 & mini-batch & clean & \fullMsocdCifaridentity{} \\
+CIFAR-10 & mini-batch & tone maps & \fullMsocdCifarTones{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

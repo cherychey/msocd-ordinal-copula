@@ -1,4 +1,4 @@
-%-------------------------------------------------------------------------------
+﻿%-------------------------------------------------------------------------------
 % Communications in Statistics -- Simulation and Computation
 % Taylor & Francis "interact" layout, APA reference style
 %
@@ -35,10 +35,14 @@
 %     dengan "Environment theorem undefined". Setiap lingkungan dideklarasikan
 %     hanya bila counternya belum ada, agar tidak bentrok bila kelak kelasnya
 %     ikut mendefinisikannya.
+% Three arguments matter in each \@ifundefined: the last version had
+% \newtheorem{remark} with a single argument, so {Remark} was taken as the
+% false-branch text and the environment printed "1 (Equivariance...)" with no
+% name at all.
 \makeatletter
 \@ifundefined{c@theorem}{\newtheorem{theorem}{Theorem}}{}
 \@ifundefined{c@corollary}{\newtheorem{corollary}{Corollary}}{}
-\@ifundefined{c@remark}{\newtheorem{remark}}{Remark}
+\@ifundefined{c@remark}{\newtheorem{remark}{Remark}}{}
 \makeatother
 
 % --- Rujukan gaya APA melalui apacite (perintah natbib TIDAK boleh aktif) ---
@@ -252,8 +256,12 @@ For colour images every block is computed per channel and the results concatenat
 Writing $I=(I_R,I_G,I_B)$ and applying a strictly increasing $g$ to each channel, the per-channel descriptor is
 invariant, whereas the luminance projection $\ell = 0.299 I_R + 0.587 I_G + 0.114 I_B$ is not: for a general
 strictly increasing $g$, $0.299\,g(I_R)+0.587\,g(I_G)+0.114\,g(I_B) \neq g(\ell)$ and the ordering of $\ell$ is not
-preserved. The empirical cost is reported in Section~\ref{Sec64}: the grayscale variant of \msocd{} loses much of
-the invariance that the per-channel variant retains.
+preserved. The measured change under the same maps is zero for both variants in floating point, and in 8-bit
+storage the per-channel variant moves \quantMsocdrgb{} against \quantMsocd{} for the single-channel one
+(Table~S1): the projection is not invariant in exact arithmetic either way, but it also does not
+*restore* the invariance that per-channel construction provides, and it triples the number of bins in which
+rounding can act. We therefore use per-channel construction throughout and make no claim that it is the cheaper
+option; it is the one that preserves the theorem.
 
 \subsection{Computation}
 \label{Sec24}
@@ -529,49 +537,18 @@ contrast computed on the same images so that the subsample variance cancels.
 \subsection{The theory, checked numerically}
 \label{Sec61}
 
-Table~\ref{Tab1} reports, for every descriptor, the mean absolute change produced by the strictly increasing maps
+Table~S1 reports, for every descriptor, the mean absolute change produced by the strictly increasing maps
 of Section~\ref{Sec52}, both when the map is evaluated in floating point and when its result is stored as an
-8-bit image; Figure~\ref{FigInvariance} shows the same comparison graphically. The first column is the prediction
+8-bit image; Figure~S1 shows the same comparison graphically. The first column is the prediction
 of Theorem~\ref{Thm1}: \msocd{} changes by exactly
 \invMSOCDExact{}, as does the rank-pixel baseline, while raw pixels change by \invRawExact{}, the intensity
-histogram by \invHistExact{} and HOG by \invHogExact{}. The second column is the realistic pipeline. Because
+histogram by \invHistExact{} and HOG by \invHogExact{} (Table~S1 in the supplementary material). The second
+column is the realistic pipeline. Because
 rounding two distinct grey levels onto the same integer destroys strict monotonicity, no descriptor is exactly
-invariant there, and \msocd{} changes by \quantMsocd{} on average --- two to three orders of magnitude less than
+invariant there, and \msocd{} changes by \quantMsocd{} on average --- about one order of magnitude less than
 the competitors, and comparable to the rank baseline, which uses $784$ coordinates to \msocd{}'s
-$\nFeaturesMnist{}$.
-
-\begin{table}[t]
-\caption{Change of each descriptor under strictly increasing tone maps. ``Exact'' evaluates the map in floating
-point, where Theorem~\ref{Thm1} predicts exactly zero for ordinal descriptors; ``8-bit'' stores the result as a
-$255$-level image, which is what a real pipeline does. Values are means over the six maps and $3000$ MNIST images;
-smaller is better.}
-\label{Tab1}
-\centering
-\begin{tabular}{lcc}
-\toprule
-Descriptor & Exact (float) & 8-bit storage \\
-\midrule
-\msocd{}                      & \invMSOCDExact{}   & \quantMsocd{} \\
-\msocd{} (RGB, CIFAR-10)      & \invMSOCDRGBExact{} & \quantMsocdrgb{} \\
-Rank pixels                   & \invRankExact{}    & \quantRank{} \\
-Raw pixels                    & \invRawExact{}     & \quantRaw{} \\
-Intensity histogram           & \invHistExact{}  & \quantHist{} \\
-LBP (multi-radius)            & \invLbpExact{}     & \quantLbp{} \\
-HOG                           & \invHogExact{}     & \quantHog{} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.86\textwidth]{figures/fig_invariance.png}
-\caption{Theorem~\ref{Thm1} in one picture. Bars are the mean absolute change of each descriptor under the six
-strictly increasing tone maps, on a logarithmic scale, evaluated in floating point (left bar of each pair) and
-after storing the result as an 8-bit image (right bar). \msocd{} and the rank baseline are annotated ``exact 0'':
-they do not change at all. Raw pixels change by up to $115$ grey levels, three orders of magnitude above
-anything else.}
-\label{FigInvariance}
-\end{figure}
+$\nFeaturesMnist{}$. The per-descriptor values and the graphical version of the same comparison are in
+Table~S1 and Figure~S1.
 
 Theorem~\ref{Thm2} is checked by measuring all four quantities of the chain
 $\TV \le \text{change rate} \le \Pr[A_\varepsilon] \le \min(1,24M\varepsilon)$ over a grid of perturbation radii,
@@ -595,9 +572,9 @@ contains a tie --- the background is exactly zero over large regions --- so $\Pr
 is a statement about pixel grids and about which of the three regimes a real image occupies, and it is the reason
 we report the empirical $\Pr[A_\varepsilon]$ alongside the analytic bound throughout.
 
-The same analysis identifies where the small residual deviation in Table~\ref{Tab1} comes from. At the smallest
+The same analysis identifies where the small residual deviation in Table~S1 comes from. At the smallest
 radius in the grid, $\varepsilon = \flipEpsMin{}$, the observed total variation is at most \flipMaxTV{},
-consistent with the small but non-zero changes in the second column of Table~\ref{Tab1}. The descriptor is
+consistent with the small but non-zero changes in the second column of Table~S1. The descriptor is
 exactly invariant to the map; what remains is the storage.
 
 \begin{figure}[h]
@@ -792,7 +769,7 @@ annotation is near zero.}
 \end{figure}
 
 The rank baseline deserves a comment, because it is the strongest possible ablation of \msocd{}. It is exactly
-invariant (Table~\ref{Tab1}) and on MNIST it scores \accRankMnistClean{} against \msocd{}'s
+invariant (Table~S1) and on MNIST it scores \accRankMnistClean{} against \msocd{}'s
 \accMSOCDMnistClean{}. So on greyscale digits, a global rank transform of the pixels, reduced by PCA, retains
 more of the identity of a digit than the local ordinal structure does --- which is a statement about MNIST, not
 about the descriptor: the useful signal is the spatial arrangement of strokes, and the rank transform preserves
@@ -836,7 +813,7 @@ to catch, and we would have shipped it had we not repeated it.
 ($k$-means, $n_{\mathrm{init}}=50$). ``Clean ACC'' is the mean with a percentile bootstrap 95\% interval over
 replications and $\Delta$ is the difference from the full descriptor. Intervals that overlap mean the ablation
 cannot resolve that component's contribution --- which, for the block-pattern-only, entropy-free and scale
-variants, is the honest reading. The single-run version of this table, at $n=4000$, appears in
+variants, is the honest reading. The single-run version of this table, at $n=4000$, appears as Table~S3 in
 the supplementary material; its numbers differ from these by more than the differences it was being used to
 argue about.}
 \label{Tab4}
@@ -863,7 +840,7 @@ without permutation entropy  & \ablRepNoentClean{} [\ablRepNoentLo, \ablRepNoent
 \label{Sec66}
 
 All of the above fixes $k$ at the true number of classes, which flatters every descriptor equally but answers
-only half of the question a clustering practitioner asks. Table~\ref{Tab5} reports the subsampling stability of
+only half of the question a clustering practitioner asks. Table~S2 reports the subsampling stability of
 \citet{benhur2002} and the number of clusters chosen by maximising the average silhouette over $k=2,\dots,20$.
 
 The stability results do not support the descriptor, and we report them as they are. On MNIST the most stable
@@ -887,37 +864,7 @@ selection towards coarse partitions when the classes are not linearly separated,
 failure once a descriptor produces many small, tight clusters. A practitioner who does not know the number of
 clusters cannot rely on this criterion here, and no descriptor in our comparison escapes that.
 
-\begin{table}[t]
-\caption{Cluster stability (mean ARI between two overlapping $80\%$ subsamples clustered independently, 20 pairs)
-on both benchmarks, and the number of clusters chosen from the data by silhouette. Both datasets, class-balanced
-subsample of \nMain{}. The stability column is not monotone in accuracy: the ranking differs between the two
-datasets and, on MNIST, puts HOG first while \msocd{} is second.}
-\label{Tab5}
-\centering
-\begin{tabular}{lcccc}
-\toprule
-& \multicolumn{2}{c}{Stability (clean)} & \multicolumn{2}{c}{Stability (per-image $\gamma$)} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Descriptor & MNIST & CIFAR-10 & MNIST & CIFAR-10 \\
-\midrule
-\msocd{}            & \stabMsocdMnistidentity{} & \stabMsocdCifaridentity{} & \stabMsocdMnistperimagegamma{} & \stabMsocdCifarperimagegamma{} \\
-HOG                 & \stabHogMnistidentity{}   & \stabHogCifaridentity{}   & \stabHogMnistperimagegamma{}   & \stabHogCifarperimagegamma{} \\
-Raw pixels          & \stabRawMnistidentity{}   & \stabRawCifaridentity{}   & \stabRawMnistperimagegamma{}   & \stabRawCifarperimagegamma{} \\
-Rank pixels         & \stabRankMnistidentity{}  & \stabRankCifaridentity{}  & \stabRankMnistperimagegamma{}  & \stabRankCifarperimagegamma{} \\
-Intensity histogram & \stabHistMnistidentity{}  & \stabHistCifaridentity{}  & \stabHistMnistperimagegamma{}  & \stabHistCifarperimagegamma{} \\
-LBP                 & \stabLbpMnistidentity{}   & \stabLbpCifaridentity{}   & \stabLbpMnistperimagegamma{}   & \stabLbpCifarperimagegamma{} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.80\textwidth]{figures/fig_stability_mnist.png}
-\caption{Left: cluster stability against whether the data-driven choice of $k$ recovers the true number of
-classes. Right: stability by descriptor. A descriptor can reach a respectable ACC by fitting sampling noise;
-the stability axis separates that case from genuine structure.}
-\label{FigStab}
-\end{figure}
 
 \subsection{Replication, and how large an effect these benchmarks can resolve}
 \label{Sec67}
@@ -1038,7 +985,7 @@ Section~\ref{Sec67} finds about the noise floor of this pipeline.
 \caption{Full-scale runs. Mini-batch $k$-means on every image of each release. ``Tone maps'' is the mean over the
 \nFullTonesMnist{} increasing conditions this run contains (\fullToneListMnist{}), not over the eight conditions of
 Section~\ref{Sec52}: the full-scale sweep was deliberately kept narrow for runtime. The exact $k$-means
-confirmation on MNIST is reported in the supplementary material rather than as a column here.}
+confirmation on MNIST is Table~S4 in the supplementary material rather than a column here.}
 \label{Tab6}
 \centering
 \begin{tabular}{lcccc}
