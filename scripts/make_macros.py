@@ -195,9 +195,12 @@ def main() -> int:
                          ("mnist", "Mnist")):
             sub = fb[fb["source"] == src]
             if len(sub):
-                define_num(f"flipBoundShare{key}",
-                           float((sub["p_ambiguous"]
-                                  <= sub["density_bound"]).mean() * 100.0), 0)
+                share = float((sub["p_ambiguous"]
+                               <= sub["density_bound"]).mean() * 100.0)
+                # The percent sign must be escaped: an unescaped % would comment
+                # out the rest of the generated line and the number would vanish.
+                define(f"flipBoundShare{key}",
+                       f"{share:.0f}\\%")
                 define_num(f"flipTVMin{key}",
                            float(sub.sort_values("eps")["tv"].iloc[0]), 5)
         # Quote the i.i.d. uniform field: it satisfies Corollary 1's assumptions
@@ -329,13 +332,17 @@ def main() -> int:
                    acc_of(df, "msocd", "identity", str(by_clu.idxmax())), 3)
 
         # runtime, for the claim about the descriptor's cost
-        g = read("grid_mnist_main")
-        if g is not None:
+        for grid_stem, grid_tag in (("grid_mnist_main", "Mnist"),
+                                    ("grid_cifar10_main", "Cifar")):
+            g = read(grid_stem)
+            if g is None:
+                continue
             t = g.groupby("descriptor")["time_features_s"].mean()
             if "msocd" in t.index and "hog" in t.index and t["msocd"] > 0:
-                define_num("timingMsocdMnist", float(t["msocd"]), 2)
-                define_num("timingHogMnist", float(t["hog"]), 2)
-                define_num("timingRatioMsocdHog", float(t["hog"] / t["msocd"]), 1)
+                define_num(f"timingMsocd{grid_tag}", float(t["msocd"]), 2)
+                define_num(f"timingHog{grid_tag}", float(t["hog"]), 2)
+                define_num(f"timingRatioMsocdHog{grid_tag}",
+                           float(t["hog"] / t["msocd"]), 1)
 
         # rank of MSOCD among descriptors, per condition
         ranks = []
@@ -480,6 +487,27 @@ def main() -> int:
         for i, letter in enumerate("ABCDE"):
             if i < len(fam):
                 define_num(f"holm{letter}", 0.05 / (n_tests - i), 5)
+
+    # k selected by the silhouette criterion, per descriptor: the stability
+    # table's caption promises the column, so the column has to exist.
+    for ds in ("mnist", "cifar10"):
+        st = read(f"stability_{ds}")
+        if st is None:
+            continue
+        tag = "Mnist" if ds == "mnist" else "Cifar"
+        for _, r in st[st["condition"] == "identity"].iterrows():
+            name = str(r["descriptor"]).capitalize()
+            define_num(f"kSel{name}{tag}", float(r["k_selected"]), 0)
+
+    # ------------------------------------------------------------------ #
+    # full-scale confirmation runs (mini-batch vs exact k-means vs GMM), used by
+    # the supplementary table that the main text's Table~5 caption refers to.
+    # ------------------------------------------------------------------ #
+    conf = read("fullscale_mnist_confirm")
+    if conf is not None:
+        for _, r in conf.iterrows():
+            key = f"{str(r['descriptor']).capitalize()}{str(r['clusterer']).capitalize()}"
+            define_num(f"conf{key}Acc", float(r["acc"]), 3)
 
     # ------------------------------------------------------------------ #
     # ablation, replicated: the single-run ablation of Table 4 was not

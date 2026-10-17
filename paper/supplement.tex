@@ -17,6 +17,7 @@
 \usepackage{url}
 \usepackage{xurl}
 \usepackage[margin=1cm]{caption}
+\usepackage{float}   % [H]: keep each float under its own heading
 
 % Same float numbering as the main text, prefixed with S.
 \renewcommand{\thetable}{S\arabic{table}}
@@ -44,13 +45,13 @@
 \maketitle
 
 \noindent
-This supplement holds the material that the main text refers to as Table~S1, Table~S2, Figure~S1 and
-Figure~S2. Nothing here is needed to follow the argument; every number quoted in the main text is also
+This supplement holds the material that the main text refers to as Tables~S1--S4 and Figures~S1--S3,
+and the numerical checks of Section~S5. Nothing here is needed to follow the argument; every number quoted in the main text is also
 generated from the same CSV files, and the repository contains the scripts that produce them.
 
 \section*{S1\quad Change of each descriptor under strictly increasing tone maps}
 
-\begin{table}[h]
+\begin{table}[H]
 \caption{Change of each descriptor under strictly increasing tone maps. ``Exact'' evaluates the map in floating
 point, where Theorem~1 predicts exactly zero for ordinal descriptors; ``8-bit'' stores the result as a
 $255$-level image, which is what a real pipeline does. Values are means over the six maps and $3000$ MNIST
@@ -72,43 +73,43 @@ HOG                           & \invHogExact{}     & \quantHog{} \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.86\textwidth]{figures/fig_invariance.png}
 \caption{Theorem~1 in one picture. Bars are the mean absolute change of each descriptor under the six
 strictly increasing tone maps, on a logarithmic scale, evaluated in floating point (left bar of each pair) and
 after storing the result as an 8-bit image (right bar). \msocd{} and the rank baseline are annotated ``exact 0'':
-they do not change at all. Raw pixels change by up to $115$ grey levels, an order of magnitude above
+they do not change at all. Raw pixels change by up to $115$ grey levels, three orders of magnitude above
 anything else.}
 \label{FigInvariance}
 \end{figure}
 
 \section*{S2\quad Cluster stability and the data-driven number of clusters}
 
-\begin{table}[h]
+\begin{table}[H]
 \caption{Cluster stability (mean ARI between two overlapping $80\%$ subsamples clustered independently, 20 pairs)
 on both benchmarks, and the number of clusters chosen from the data by silhouette. Both datasets, class-balanced
 subsample of \nMain{}. The stability column is not monotone in accuracy: the ranking differs between the two
 datasets and, on MNIST, puts HOG first while \msocd{} is second.}
 \label{Tab5}
 \centering
-\begin{tabular}{lcccc}
+\begin{tabular}{lcccccc}
 \toprule
-& \multicolumn{2}{c}{Stability (clean)} & \multicolumn{2}{c}{Stability (per-image $\gamma$)} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Descriptor & MNIST & CIFAR-10 & MNIST & CIFAR-10 \\
+& \multicolumn{2}{c}{Stability (clean)} & \multicolumn{2}{c}{Stability (per-image $\gamma$)} & \multicolumn{2}{c}{$k$ chosen} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Descriptor & MNIST & CIFAR-10 & MNIST & CIFAR-10 & MNIST & CIFAR-10 \\
 \midrule
-\msocd{}            & \stabMsocdMnistidentity{} & \stabMsocdCifaridentity{} & \stabMsocdMnistperimagegamma{} & \stabMsocdCifarperimagegamma{} \\
-HOG                 & \stabHogMnistidentity{}   & \stabHogCifaridentity{}   & \stabHogMnistperimagegamma{}   & \stabHogCifarperimagegamma{} \\
-Raw pixels          & \stabRawMnistidentity{}   & \stabRawCifaridentity{}   & \stabRawMnistperimagegamma{}   & \stabRawCifarperimagegamma{} \\
-Rank pixels         & \stabRankMnistidentity{}  & \stabRankCifaridentity{}  & \stabRankMnistperimagegamma{}  & \stabRankCifarperimagegamma{} \\
-Intensity histogram & \stabHistMnistidentity{}  & \stabHistCifaridentity{}  & \stabHistMnistperimagegamma{}  & \stabHistCifarperimagegamma{} \\
-LBP                 & \stabLbpMnistidentity{}   & \stabLbpCifaridentity{}   & \stabLbpMnistperimagegamma{}   & \stabLbpCifarperimagegamma{} \\
+\msocd{}            & \stabMsocdMnistidentity{} & \stabMsocdCifaridentity{} & \stabMsocdMnistperimagegamma{} & \stabMsocdCifarperimagegamma{} & \kSelMsocdMnist{} & \kSelMsocdCifar{} \\
+HOG                 & \stabHogMnistidentity{}   & \stabHogCifaridentity{}   & \stabHogMnistperimagegamma{}   & \stabHogCifarperimagegamma{} & \kSelHogMnist{} & \kSelHogCifar{} \\
+Raw pixels          & \stabRawMnistidentity{}   & \stabRawCifaridentity{}   & \stabRawMnistperimagegamma{}   & \stabRawCifarperimagegamma{} & \kSelRawMnist{} & \kSelRawCifar{} \\
+Rank pixels         & \stabRankMnistidentity{}  & \stabRankCifaridentity{}  & \stabRankMnistperimagegamma{}  & \stabRankCifarperimagegamma{} & \kSelRankMnist{} & \kSelRankCifar{} \\
+Intensity histogram & \stabHistMnistidentity{}  & \stabHistCifaridentity{}  & \stabHistMnistperimagegamma{}  & \stabHistCifarperimagegamma{} & \kSelHistMnist{} & \kSelHistCifar{} \\
+LBP                 & \stabLbpMnistidentity{}   & \stabLbpCifaridentity{}   & \stabLbpMnistperimagegamma{}   & \stabLbpCifarperimagegamma{} & \kSelLbpMnist{} & \kSelLbpCifar{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.80\textwidth]{figures/fig_stability_mnist.png}
 \caption{Left: cluster stability against whether the data-driven choice of $k$ recovers the true number of
@@ -120,14 +121,16 @@ concludes --- on these two benchmarks it does not do so reliably.}
 
 \section*{S3\quad The single-run ablation}
 
-Table~\ref{TabAbl} is the ablation as it was first produced: one clustering pass over a class-balanced subsample of
+Table~S3 is the ablation as it was first produced: one clustering pass over a class-balanced subsample of
 $n=4000$, $k$-means with $n_{\mathrm{init}}=50$. It is reproduced here because the main text's Table~4 replaces it,
 and because the difference between the two is itself the point: over 20 replications the block-pattern-only
 variant is \ablRepBopClean{} against \ablRepFullClean{} for the full descriptor, a gap whose intervals overlap,
-whereas this single run puts the same two variants at \ablBopMnistClean{} and \ablFullMnistClean{}. A reader who
+whereas this single run puts the same two variants at \ablBopMnistClean{} and \ablFullMnistClean{} --- a gap of
+.027$ against the replicated .026$. The two runs agree on the size; what the replication adds is that the gap
+is not resolvable, and what the single run adds is that the effect would have looked real from one drawing. A reader who
 wants to see how a $0.08$ difference arose from one drawing, and then disappeared, has both tables.
 
-\begin{table}[h]
+\begin{table}[H]
 \caption{The single-run ablation, $n=4000$, one clustering pass, $k$-means with $n_{\mathrm{init}}=50$. Compare
 Table~4 of the main text, which is the same design over 20 replications.}
 \label{TabAbl}
@@ -152,38 +155,56 @@ without permutation entropy  & \ablNoentMnistClean{}  & \ablNoentMnistMonotone{}
 
 \section*{S4\quad Full-scale confirmation runs}
 
-\begin{table}[h]
-\caption{Full-scale runs on the complete releases, including the exact-$k$-means confirmation on MNIST that the
-main text's Table~6 refers to but does not print. Mini-batch entries are the ones repeated in Table~6.}
+\begin{table}[H]
+\caption{Full-scale ACC on the complete releases. The mini-batch rows are the ones repeated in Table~5 of the main
+text; the exact $k$-means and GMM rows are the confirmation runs that Table~5 refers to and does not print. MNIST,
+all 70000 images, clean condition.}
 \label{TabFull}
 \centering
-\begin{tabular}{llcc}
+\begin{tabular}{lccc}
 \toprule
-Dataset & Back-end & Condition & ACC \\
+Descriptor & Mini-batch & Exact $k$-means & GMM (diagonal) \\
 \midrule
-MNIST & mini-batch & clean & \fullMsocdMnistidentity{} \\
-MNIST & mini-batch & tone maps & \fullMsocdMnistTones{} \\
-CIFAR-10 & mini-batch & clean & \fullMsocdCifaridentity{} \\
-CIFAR-10 & mini-batch & tone maps & \fullMsocdCifarTones{} \\
+\msocd{}            & \fullMsocdMnistidentity{} & \confMsocdKmeansAcc{} & \confMsocdGmmAcc{} \\
+Raw pixels          & \fullRawMnistidentity{}   & \confRawKmeansAcc{}   & \confRawGmmAcc{} \\
+Rank pixels         & \fullRankMnistidentity{}  & \confRankKmeansAcc{}  & \confRankGmmAcc{} \\
+LBP                 & \fullLbpMnistidentity{}   & \confLbpKmeansAcc{}   & \confLbpGmmAcc{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{The same for CIFAR-10, all 60000 images, clean condition, mini-batch $k$-means only: the exact back-ends
+were not affordable at this size, which is why the confirmation above is MNIST-only.}
+\label{TabFullCifar}
+\centering
+\begin{tabular}{lc}
+\toprule
+Descriptor & Mini-batch ACC \\
+\midrule
+\msocd{}            & \fullMsocdCifaridentity{} \\
+Raw pixels          & \fullRawCifaridentity{} \\
+Rank pixels         & \fullRankCifaridentity{} \\
+LBP                 & \fullLbpCifaridentity{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section*{S5\quad The theory, checked numerically}
 
-This section carries the numerical checks of Theorems~1 and 2 and of Remark~2 that the main text
+This section carries the numerical checks of Theorems~1 and 2 and of Remark~1 that the main text
 summarises. Table~S1 and Figure~S1 above are the first half of it; the chain of Theorem~2 and the
-reversal experiment of Remark~2 are below.
+reversal experiment of Remark~1 are below.
 
 
 
 
 Table~S1 reports, for every descriptor, the mean absolute change produced by the strictly increasing maps
-of Section~\ref{Sec52}, both when the map is evaluated in floating point and when its result is stored as an
+of Section~5.2 of the main text, both when the map is evaluated in floating point and when its result is stored as an
 8-bit image; Figure~S1 shows the same comparison graphically. The first column is the prediction
-of Theorem~\ref{Thm1}: \msocd{} changes by exactly
+of Theorem~1: \msocd{} changes by exactly
 \invMSOCDExact{}, as does the rank-pixel baseline, while raw pixels change by \invRawExact{}, the intensity
-histogram by \invHistExact{} and HOG by \invHogExact{} (Table~S1 in the supplementary material). The second
+histogram by \invHistExact{} and HOG by \invHogExact{} (Table~S1). The second
 column is the realistic pipeline. Because
 rounding two distinct grey levels onto the same integer destroys strict monotonicity, no descriptor is exactly
 invariant there, and \msocd{} changes by \quantMsocd{} on average --- about one order of magnitude less than
@@ -191,19 +212,17 @@ the competitors, and comparable to the rank baseline, which uses $784$ coordinat
 $\nFeaturesMnist{}$. The per-descriptor values and the graphical version of the same comparison are in
 Table~S1 and Figure~S1.
 
-Theorem~\ref{Thm2} is checked by measuring all four quantities of the chain
+Theorem~2 is checked by measuring all four quantities of the chain
 $\TV \le \text{change rate} \le \Pr[A_\varepsilon] \le \min(1,24M\varepsilon)$ over a grid of perturbation radii,
 for two perturbation mechanisms and on three fields. The first two links --- the assumption-free part of the
 theorem --- hold at every radius, on both mechanisms and on all three fields. The third link, the analytic bound
-of Corollary~\ref{Cor1}, holds at every radius only on the i.i.d.\ uniform field, whose assumptions it satisfies
+of Corollary~1, holds at every radius only on the i.i.d.\ uniform field, whose assumptions it satisfies
 with $M=1$; on the texture field it holds at \flipBoundShareTexture{} of the radii and on MNIST at
 \flipBoundShareMnist{}, because the estimated $M$ cannot describe a marginal that is unbounded. We therefore
 report the links separately rather than as one chain. On the i.i.d.\ field the observed total variation reaches at
 most \flipMaxTV{} over the whole grid, the ambiguity probability averages \flipPAvg{}, and the ratio of observed
 total variation to the analytic bound averages \flipBoundTightness{} --- so the bound is conservative by roughly
 an order of magnitude rather than tight, and we no longer describe it as sharp. Two specific figures are easy to
-misread and are stated here explicitly: at the smallest radius $\varepsilon = \flipEpsMin{}$ the total variation
-is \flipTVMinIid{} on the i.i.d.\ field, \flipTVMinTexture{} on the texture field and \flipTVMinMnist{} on MNIST;
 \flipMaxTV{} is the maximum over the whole grid, reached at the largest radius. On the texture field, whose
 marginal is arcsine-like and unbounded near the ends of the range, the observed total variation reaches
 \flipTexTV{}, and the analytic bound is exceeded precisely where the density estimate fails. On MNIST the check
@@ -218,30 +237,30 @@ radius in the grid, $\varepsilon = \flipEpsMin{}$, the observed total variation 
 consistent with the small but non-zero changes in the second column of Table~S1. The descriptor is
 exactly invariant to the map; what remains is the storage.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_flip_bound.png}
-\caption{Theorem~\ref{Thm2} verified on two continuous fields. The total variation distance between block-pattern
+\caption{Theorem~2 verified on two continuous fields. The total variation distance between block-pattern
 histograms is always below the pattern change rate, which is below the ambiguity probability
 $\Pr[A_\varepsilon]$, which is below the union bound; the analytic bound $24M\varepsilon$ of
-Corollary~\ref{Cor1} is informative on the i.i.d.\ uniform field (top), where its assumptions hold, and is
+Corollary~1 is informative on the i.i.d.\ uniform field (top), where its assumptions hold, and is
 exceeded at the smallest radii on the texture field (bottom), whose marginal density is unbounded. Columns are
 the two perturbation mechanisms. On integer-valued MNIST every curve saturates at one and the check, while still
 valid, is vacuous.}
 \label{FigFlip}
 \end{figure}
 
-Remark~\ref{Rem2} is checked in two steps, summarised in Figure~\ref{FigReversal}. On synthetic images whose
+Remark~1 is checked in two steps, summarised in Figure~S3. On synthetic images whose
 intensities are all distinct, the reversal error of every descriptor block is \reversalResidual{} --- exact to
 machine precision. On MNIST, only \tieFreeMean{} of blocks are tie-free, and the deviation from exact reversal is
 large; but it correlates \reversalCorr{} with the tie-free fraction, and recomputing the block histogram on
 tie-free blocks alone reduces the residual to \reversalResidual{}. The tie structure, and not the descriptor, is
 what fails.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.86\textwidth]{figures/fig_reversal.png}
-\caption{Remark~\ref{Rem2}. Left: for each of 200 MNIST images, the deviation of the block-pattern histogram
+\caption{Remark~1. Left: for each of 200 MNIST images, the deviation of the block-pattern histogram
 from exact reversal under $I\mapsto 255-I$, against the fraction of that image's blocks whose four intensities
 are distinct. Orange points recompute the histogram on tie-free blocks only; they sit on zero. Right: on
 synthetic images with no ties at all, the reversal is exact at every scale.}
