@@ -580,8 +580,9 @@ intervals there, and the only scale-family choice that \emph{is} resolvable is t
 finest level costs accuracy rather than gaining it. We report both readings rather than averaging them.
 
 \begin{table}[t]
-\caption{Simulation study, mean ACC over 200 replications with a 95\% bootstrap interval. The first column is the
-clean data; the remaining columns apply a strictly increasing tone map. The rank baseline is the sharpest
+\caption{Simulation study, mean ACC over 200 replications. The first column is the
+clean data; the remaining columns apply a strictly increasing tone map. The 95\% bootstrap intervals behind these
+means are drawn in Figure~\ref{FigSimSweeps}, not printed as columns here. The rank baseline is the sharpest
 comparison because it shares the invariance but not the local ordinal structure.}
 \label{Tab2}
 \centering
@@ -767,7 +768,7 @@ Its coordinates are functions of the ordering just like those of the full descri
 from the map: it comes from the same 8-bit quantisation and tie structure that Theorem~\ref{Thm2} bounds and
 Remark~\ref{Rem2} quantifies. We conjecture that it is larger here because the variant carries a third of the
 coordinates, so the same absolute perturbation is a larger relative one, but the conjecture is not supported: the
-two variants with fewer coordinates still --- the one without the pyramide and the rank autocorrelation --- show no such
+two variants with fewer coordinates still --- the one without the pyramid and the rank autocorrelation --- show no such
 effect, so the coordinate count alone does not explain it. The result is therefore consistent with the theory rather
 than a counterexample to it --- but it does mean that the statement ``only descriptors without an invariance
 mechanism move'' holds for
@@ -823,8 +824,8 @@ high subsampling stability is compatible with both a good and a poor partition, 
 read next to an external index. Here it would have endorsed HOG on MNIST, which happens to be the right answer
 there, and would have ranked \msocd{} behind the intensity histogram on CIFAR-10, which is not.
 
-The data-driven choice of $k$ also fails, and we report that too. The average silhouette selects the true number
-of classes in \kCorrectMnist{} of the conditions on MNIST and \kCorrectCifar{} on CIFAR-10 --- that is, never.
+The data-driven choice of $k$ also fails, and we report that too. The average silhouette never selects the true
+number of classes, on either dataset: the count of conditions in which it recovers the right $k$ is zero on both.
 The values it selects are either very small (two, for most descriptors on CIFAR-10) or implausibly large
 (\msocd{} selects $k = \kSelMsocdMnist{}$ on clean MNIST), which is the well-known bias of silhouette-based
 selection towards coarse partitions when the classes are not linearly separated, together with the opposite
@@ -853,7 +854,8 @@ the effect being measured and would be read as a photometric effect. Confidence 
 bootstraps over replications; the test is a two-sided Wilcoxon signed-rank against no change.
 
 Table~\ref{Tab7} is the result, and it is the most important table in the paper for deciding what the benchmark
-evidence supports. It reports $2 \times 7 \times 2 = 28$ signed-rank tests, and we applied Holm's procedure across
+evidence supports. It reports \nHolmTests{} signed-rank tests --- seven descriptors, two back-ends and two
+datasets --- and we applied Holm's procedure across
 the whole family rather than quoting the uncorrected values alone. Five contrasts survive at a family-wise level
 of $0.05$: the intensity histogram on CIFAR-10 under both back-ends ($p = 0.00006$ and $0.0011$), raw pixels on
 CIFAR-10 ($p = 0.00014$), the histogram on MNIST ($p = 0.00032$), and the random projection on CIFAR-10
