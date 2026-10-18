@@ -188,7 +188,7 @@ $g:\mathbb{R}\to\mathbb{R}$ be applied pointwise. We write $g(I)$ for the image 
 \subsection{The three ordinal blocks}
 \label{Sec21}
 
-\paragraph{Block ordinal patterns (\texttt{bop}).}
+\paragraph{Block ordinal patterns (\texttt{bop})}
 Partition the lattice into $2\times2$ blocks $\mathcal{B} = \{x, x+(0,1), x+(1,0), x+(1,1)\}$. Let
 $\pi(\mathcal{B})\in S_4$ be the permutation that sorts $(I(y))_{y\in\mathcal{B}}$, with ties broken by position in
 the block. The block ordinal pattern histogram is
@@ -201,7 +201,7 @@ where $\mathcal{X}$ indexes the blocks of the sampled grid. We use all $4!=24$ p
 rotation-invariant subset, because the full histogram is a sufficient summary of the block ordering and costs only
 $24$ coordinates.
 
-\paragraph{Neighbour exceedance profiles (\texttt{exc}).}
+\paragraph{Neighbour exceedance profiles (\texttt{exc})}
 For every interior pixel $x$ put
 \begin{equation}
   k(x) \;=\; \sum_{u \in \mathcal{N}} \mathbf{1}\{I(x+u) > I(x)\},
@@ -214,7 +214,7 @@ coarsening is deliberate: it is far more stable under noise, and it costs $9$ ra
 \eqref{Eq2} we use the strict inequality; the tie case $I(x+u)=I(x)$ counts as ``not above'', a convention that
 matters for Remark~\ref{Rem2}.
 
-\paragraph{Rank autocorrelation (\texttt{rac}).}
+\paragraph{Rank autocorrelation (\texttt{rac})}
 Let $R$ be the rank transform of the sampled grid,
 \begin{equation}
   R(x) \;=\; \frac{1}{|\Omega|-1}\,\#\{y \in \Omega : I(y) < I(x)\}
@@ -389,7 +389,7 @@ contrast is out of reach. The results below quantify the price of that blindness
 \section{Related work}
 \label{Sec4}
 
-\paragraph{Ordinal and rank statistics for images.}
+\paragraph{Ordinal and rank statistics for images}
 Ordinal pattern analysis goes back to \citet{bandt2002}, who introduced permutation entropy as a complexity
 measure for time series and proved its invariance to monotone transformations. Local binary patterns
 \citep{ojala2002} apply the same idea to images with a threshold rather than a full ordering, and have become a
@@ -403,13 +403,13 @@ each intensity by its rank cannot change when two intensities cross --- and for 
 Theorem~\ref{Thm1}; our contribution is to
 build a multi-scale descriptor entirely from such statistics, and to quantify what that costs.
 
-\paragraph{Copulas and rank dependence.}
+\paragraph{Copulas and rank dependence}
 The correlogram \eqref{Eq4} is a rank analogue of the autocorrelation function and therefore a dependence
 functional of the copula of the pair $(I(x), I(x+u))$. Rank-based dependence measures are standard in
 statistics \citep{nelsen2006}, and their use as image features is not new, but they are usually applied globally
 rather than as a multi-scale local summary.
 
-\paragraph{Invariance in clustering.}
+\paragraph{Invariance in clustering}
 Unsupervised deep clustering methods achieve large gains by learning representations, and almost all of them rely
 on hand-chosen augmentation families to induce invariance: \citet{xie2016} use an autoencoder objective,
 \citet{caron2018} alternate clustering and classification, \citet{asano2020} cast assignment as a
@@ -419,7 +419,7 @@ comparison we run is not against these methods --- which need a GPU and a traini
 attempt to match on accuracy --- but against the classical descriptors that a statistician would reach for first,
 under a perturbation battery that is defined exactly.
 
-\paragraph{Measurement rather than assertion.}
+\paragraph{Measurement rather than assertion}
 A recurring theme in the applied literature is that robustness is claimed from a small number of augmented test
 sets. \citet{goodfellow2015} and \citet{engstrom2019} make the complementary point for adversarial perturbations:
 properties that are asserted rather than measured tend not to hold. Our design follows that lesson. The tone map
@@ -1009,7 +1009,7 @@ last three are the negative controls.}
 \section{Discussion}
 \label{Sec7}
 
-\paragraph{What the study establishes, and what it does not.}
+\paragraph{What the study establishes, and what it does not}
 Three things, in our reading, and one caveat that the replication forces us to accept.
 
 First, exact invariance to monotone tone maps is achievable at negligible computational cost --- the whole
@@ -1035,7 +1035,7 @@ clustering algorithms these benchmarks support, it is barely so. What we can say
 property is cheap but not free: it holds exactly, it costs nothing on colour images, it costs a clear deficit on
 greyscale, and where an effect is detectable at all it has the sign the theory predicts.
 
-\paragraph{The spatial pyramid is the design decision that matters.}
+\paragraph{The spatial pyramid is the design decision that matters}
 Our initial, spatially pooled construction --- the obvious multi-scale ordinal histogram --- was beaten on MNIST
 by a global rank transform reduced by PCA, that is, by the trivial invariant baseline. Adding a $1+2+4$ spatial
 pyramid moved it from \ablRepGlobalClean{} to \ablRepFullClean{} ACC, at no cost in runtime and no loss of
@@ -1043,7 +1043,7 @@ invariance, because a rank-based summary of a cell is as invariant as a rank-bas
 report this prominently because it is the kind of result that is easy to omit and that a reader reimplementing
 the method most needs.
 
-\paragraph{What we would build differently.}
+\paragraph{What we would build differently}
 Less than we expected, after replicating the ablation. On a single run the block permutation histogram alone
 looked better than the full descriptor, one or two scales looked sufficient, and we wrote that up as headroom for
 a simpler construction. Over \nAblReps{} replications none of those differences is resolvable
@@ -1055,7 +1055,7 @@ coordinatewise whatever the block set, and the ablation changes which coordinate
 they guarantee. We would rather report a component as unresolved than tune the block set on the benchmark and
 present the result as a design.
 
-\paragraph{Inversion is not the control we thought it was.}
+\paragraph{Inversion is not the control we thought it was}
 Remark~\ref{Rem2} offers an explanation for the inversion result that we did not have when we designed the control.
 For a block with no ties, inversion maps each pattern to its reversal, so the block-pattern
 histogram is permuted by a fixed permutation of its $\nBopBins{}$ bins, the exceedance count $k$ goes to $8-k$, and
@@ -1069,7 +1069,7 @@ from the tie component, though we have not measured that component separately. T
 genuine negative control, because it is increasing but not injective: information is destroyed rather than
 permuted, and \msocd{} scores \accMSOCDMnistClip{}, below its clean figure, as it should.
 
-\paragraph{Limitations.}
+\paragraph{Limitations}
 Five should be stated. First, the comparison is against classical descriptors, not against learned
 representations; a modern self-supervised model would very likely beat every number in Table~\ref{Tab3} on clean
 data, and the interesting question --- whether its approximate augmentation invariance matches \msocd{}'s exact
@@ -1091,7 +1091,7 @@ which needs no clustering at all --- would have far more power, and we report th
 Section~\ref{Sec61} precisely for this reason. What limits the real-data part of this study is the downstream
 estimator, not the descriptor.
 
-\paragraph{Reproducibility as a design constraint.}
+\paragraph{Reproducibility as a design constraint}
 Generating the macros of this paper from the CSV files changed how we worked. A number that is typed into a
 sentence can drift from the table that produced it, and a table can drift from the code that produced it. Here
 the direction of dependence is fixed: the code writes the CSVs, the CSVs define the macros, the macros appear in
