@@ -5,9 +5,10 @@
     python experiments/run_all.py --only theory simulation
     python experiments/run_all.py --n 4000        # smaller main factorial
 
-The stages write to ``results/tables`` and are independent of each other, so they
-can also be run in parallel as separate processes; each driver is safe to rerun and
-overwrites only its own files.
+The stages write to ``results/tables`` and are independent of each other, with one
+exception: ``replication-analysis`` reads the three ``replication-*`` tables and
+must therefore run after them, which is the order in ``DEFAULT_ORDER``.  Every
+other stage is safe to rerun and overwrites only its own files.
 """
 
 from __future__ import annotations
@@ -73,11 +74,38 @@ STAGES: dict[str, tuple] = {
                    "--n", str(a.n)],
         "cluster stability and data-driven choice of k",
     ),
+    "replication-mnist": (
+        lambda a: ["run_replication.py", "--dataset", "mnist",
+                   "--reps", str(a.repl_reps), "--n", str(a.repl_n)],
+        "paired replication study, MNIST (Table 7)",
+    ),
+    "replication-cifar10": (
+        lambda a: ["run_replication.py", "--dataset", "cifar10",
+                   "--reps", str(a.repl_reps), "--n", str(a.repl_n)],
+        "paired replication study, CIFAR-10 (Table 7)",
+    ),
+    "replication-ablation": (
+        lambda a: ["run_replication.py", "--dataset", "mnist",
+                   "--reps", str(a.repl_reps), "--n", str(a.repl_n),
+                   "--descriptors", "msocd", "msocd_global", "msocd_pyr12",
+                   "msocd_bop", "msocd_exc", "msocd_rac", "msocd_noent",
+                   "msocd_k1", "msocd_k2", "msocd_k4",
+                   "--clusterers", "kmeans",
+                   "--stem", "replication_ablation_mnist"],
+        "paired replication of the ablation (Table 4)",
+    ),
+    "replication-analysis": (
+        lambda a: ["../scripts/analyse_replication.py", "--datasets",
+                   "mnist", "cifar10", "replication_ablation_mnist"],
+        "bootstrap intervals and signed-rank tests for the replication",
+    ),
 }
 
 DEFAULT_ORDER = ["theory", "simulation", "digits", "digits-ablation",
                  "mnist", "mnist-ablation", "cifar10", "cifar10-ablation",
-                 "stability", "fullscale"]
+                 "stability", "replication-mnist", "replication-cifar10",
+                 "replication-ablation", "replication-analysis",
+                 "fullscale"]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -90,6 +118,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--theory-n", type=int, default=3000)
     ap.add_argument("--reps", type=int, default=200)
     ap.add_argument("--reps-small", type=int, default=100)
+    ap.add_argument("--repl-reps", type=int, default=20,
+                    help="independent subsamples for the replication study")
+    ap.add_argument("--repl-n", type=int, default=2000,
+                    help="subsample size for the replication study")
     ap.add_argument("--fullscale-dataset", default="mnist",
                     choices=["mnist", "cifar10"])
     ap.add_argument("--stability-dataset", default="mnist",
@@ -98,6 +130,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.quick:
         args.theory_n, args.reps, args.reps_small, args.n = 300, 4, 3, 1200
+        args.repl_reps, args.repl_n = 2, 400
 
     stages = args.only or DEFAULT_ORDER
     ensure_dirs()

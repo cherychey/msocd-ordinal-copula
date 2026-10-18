@@ -205,8 +205,17 @@ python scripts/run_notebooks.py --quick --in-process   # cadangan tanpa kernel
 | `experiments/run_grid.py --dataset {digits,mnist,cifar10}` | `grid_<dataset>_{main,ablation}.csv` |
 | `experiments/run_fullscale.py --dataset {mnist,cifar10}` | `fullscale_<dataset>*.csv` |
 | `experiments/run_stability.py --dataset {digits,mnist,cifar10}` | `stability_<dataset>.csv` |
+| `experiments/run_replication.py --dataset {mnist,cifar10}` | `replication_<dataset>.csv` |
+| `scripts/analyse_replication.py` | `replication_*_summary.csv` (mean, CI bootstrap, uji Wilcoxon) |
 | `scripts/build_notebooks.py` | `notebooks/*.ipynb` |
 | `scripts/run_notebooks.py` | menjalankan semua notebook dan melaporkan kegagalan sel |
+
+> **Mengapa ada dua keluarga tabel.** `grid_*` berisi satu angka per sel, tanpa
+> ketidakpastian. `replication_*` mengulang desain yang lebih sempit atas 20
+> subsampel independen dengan kontras **berpasangan** di dalam tiap replikasi,
+> sehingga ragam subsampel saling menghapus; hanya tabel inilah yang memuat
+> interval kepercayaan, dan hanya tabel inilah yang dipakai untuk menyatakan
+> sebuah efek "signifikan" (lihat `results/README.md`).
 
 ---
 
