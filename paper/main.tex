@@ -269,7 +269,7 @@ report it as a design decision forced by Theorem~\ref{Thm1} rather than as a mea
 
 The descriptor is training-free and has no parameters to fit beyond the scale and pyramid sets. Its cost is linear
 in the number of images and in the number of blocks. Extracting \msocd{} features for the \nMnist{}-image MNIST
-release takes a few seconds on a single CPU core, because all three blocks reduce to elementwise comparisons and
+subsample takes a few seconds on a single CPU core, because all three blocks reduce to elementwise comparisons and
 integer binning: the $4\times4$ pairwise comparisons needed for a block's permutation are cheaper than an
 \texttt{argsort}, and the histogram is a single \texttt{bincount} over an encoded index. No convolution, no
 matrix multiplication and no iteration are involved.
@@ -579,10 +579,16 @@ resolvable at \nAblReps{} replications (Section~\ref{Sec65}): one, two, three an
 intervals there, and the only scale-family choice that \emph{is} resolvable is the pyramid, where dropping the
 finest level costs accuracy rather than gaining it. We report both readings rather than averaging them.
 
+The intervals make the contrast concrete, and they are worth quoting for the two rows the argument rests on. For
+raw pixels the clean interval is \simidentityRawCi{} and the per-image-gamma interval is
+\simperimagegammaRawCi{}, which do not overlap: the tone map costs about $0.07$ ACC and the design resolves it. For
+\msocd{} the same two intervals are \simidentityMsocdCi{} and \simperimagegammaMsocdCi{}, which overlap almost
+completely: the tone map costs nothing the design can see. That difference between a separated pair and an
+overlapping pair is the whole of the simulation's claim, and it does not depend on comparing the point estimates.
+
 \begin{table}[t]
 \caption{Simulation study, mean ACC over 200 replications. The first column is the
-clean data; the remaining columns apply a strictly increasing tone map. The 95\% bootstrap intervals behind these
-means are drawn in Figure~\ref{FigSimSweeps}, not printed as columns here. The rank baseline is the sharpest
+clean data; the remaining columns apply a strictly increasing tone map. The rank baseline is the sharpest
 comparison because it shares the invariance but not the local ordinal structure.}
 \label{Tab2}
 \centering
@@ -602,9 +608,10 @@ LBP               & \simidentityLbpAcc{}   & \simgammaLowLbpAcc{}   & \simhisteq
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.98\textwidth]{figures/fig_simulation_sweeps.png}
-\caption{Simulation sweeps. Solid lines are the clean data and dashed lines a per-image random gamma; bars are
-95\% bootstrap intervals over independent replications. Left: noise level $\sigma$ from $0.05$ to $0.45$. Right:
-images per class from $10$ to $80$. The ranking is the same at every point of both sweeps.}
+\caption{Simulation sweeps, from the separate 60-replication study of the noise level and the sample size, not from
+the 200-replication factorial of Table~\ref{Tab2}. Solid lines are the clean data and dashed lines a per-image
+random gamma; bars are 95\% bootstrap intervals over independent replications. Left: noise level $\sigma$ from
+$0.05$ to $0.45$. Right: images per class from $10$ to $80$. The ranking is the same at every point of both sweeps.}
 \label{FigSimSweeps}
 \end{figure}
 
@@ -1105,8 +1112,8 @@ regenerates the macros used in this text, and the figure script. Reproducing Sec
 requires only \texttt{python} \path{experiments/run_all.py} followed by \texttt{python} \path{scripts/make_figures.py} and
 \texttt{python} \path{scripts/make_macros.py}; the notebooks can be run headlessly with
 \texttt{python} \path{scripts/run_notebooks.py}. The replication study of Section~\ref{Sec67} has its own driver,
-\path{experiments/run_replication.py}, and its confidence intervals and tests are computed by
-\path{scripts/analyse_replication.py}, which writes the summary table the macros are read from; the paired
+\mbox{\path{experiments/run_replication.py}}, and its confidence intervals and tests are computed by
+\mbox{\path{scripts/analyse_replication.py}}, which writes the summary table the macros are read from; the paired
 contrasts are formed per replication rather than between runs. Three checks guard the manuscript and its numbers:
 \path{scripts/check_macros.py} verifies that every macro is defined, that every macro name is one \TeX{} can
 actually parse, and that every cross-reference resolves; \path{scripts/smoke_compile.py} compiles the manuscript

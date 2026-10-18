@@ -412,6 +412,15 @@ def main() -> int:
                                float(row["acc_mean"].iloc[0]), 3)
                     define_num(f"sim{key}{name.capitalize()}Sd",
                                float(row["acc_sd"].iloc[0]), 3)
+                    # The bootstrap interval, for the table cell.  Printed rather
+                    # than merely promised in the caption: the overlap between
+                    # the clean and per-image columns is the evidence that
+                    # Section 6.2 rests on, and it has to be visible.
+                    lo = row["acc_lo"].iloc[0]
+                    hi = row["acc_hi"].iloc[0]
+                    if np.isfinite(lo) and np.isfinite(hi):
+                        define(f"sim{key}{name.capitalize()}Ci",
+                               f"[{lo:.3f}, {hi:.3f}]")
             define_num(f"sim{key}N", float(sub["acc_n"].iloc[0]), 0)
 
         # Scale sweep: how many dyadic scales to keep, on the clean condition.
