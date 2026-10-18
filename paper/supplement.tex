@@ -45,7 +45,7 @@
 \maketitle
 
 \noindent
-This supplement holds the material that the main text refers to as Tables~S1--S4 and Figures~S1--S3,
+This supplement holds the material that the main text refers to as Tables~S1--S4 and Figures~S1--S4,
 and the numerical checks of Section~S5. Nothing here is needed to follow the argument; every number quoted in the main text is also
 generated from the same CSV files, and the repository contains the scripts that produce them.
 
@@ -122,17 +122,17 @@ concludes --- on these two benchmarks it does not do so reliably.}
 \section*{S3\quad The single-run ablation}
 
 Table~S3 is the ablation as it was first produced: one clustering pass over a class-balanced subsample of
-$n=4000$, $k$-means with $n_{\mathrm{init}}=50$. It is reproduced here because the main text's Table~4 replaces it,
+$n=4000$, $k$-means with $n_{\mathrm{init}}=50$. It is reproduced here because Table~3 of the main text replaces it,
 and because the difference between the two is itself the point: over 20 replications the block-pattern-only
 variant is \ablRepBopClean{} against \ablRepFullClean{} for the full descriptor, a gap whose intervals overlap,
 whereas this single run puts the same two variants at \ablBopMnistClean{} and \ablFullMnistClean{} --- a gap of
-.027$ against the replicated .026$. The two runs agree on the size; what the replication adds is that the gap
-is not resolvable, and what the single run adds is that the effect would have looked real from one drawing. A reader who
-wants to see how a $0.08$ difference arose from one drawing, and then disappeared, has both tables.
+$0.027$ against the replicated $0.026$. The two runs agree on the size of the gap; what the replication adds is
+that the gap is not resolvable, and what the single run adds is that from one drawing the effect would have looked
+real. Both tables are printed so that the two can be compared directly.
 
 \begin{table}[H]
 \caption{The single-run ablation, $n=4000$, one clustering pass, $k$-means with $n_{\mathrm{init}}=50$. Compare
-Table~4 of the main text, which is the same design over 20 replications.}
+Table~3 of the main text, which is the same design over 20 replications.}
 \label{TabAbl}
 \centering
 \begin{tabular}{lcc}
@@ -222,8 +222,10 @@ with $M=1$; on the texture field it holds at \flipBoundShareTexture{} of the rad
 report the links separately rather than as one chain. On the i.i.d.\ field the observed total variation reaches at
 most \flipMaxTV{} over the whole grid, the ambiguity probability averages \flipPAvg{}, and the ratio of observed
 total variation to the analytic bound averages \flipBoundTightness{} --- so the bound is conservative by roughly
-an order of magnitude rather than tight, and we no longer describe it as sharp. Two specific figures are easy to
-\flipMaxTV{} is the maximum over the whole grid, reached at the largest radius. On the texture field, whose
+an order of magnitude rather than tight, and we no longer describe it as sharp. Two figures are easy to misread and
+are stated here explicitly: at the smallest radius of the grid the total variation is \flipTVMinIid{} on the i.i.d.\
+field, \flipTVMinTexture{} on the texture field and \flipTVMinMnist{} on MNIST; \flipMaxTV{} is the maximum over
+the whole grid, reached at the largest radius. On the texture field, whose
 marginal is arcsine-like and unbounded near the ends of the range, the observed total variation reaches
 \flipTexTV{}, and the analytic bound is exceeded precisely where the density estimate fails. On MNIST the check
 is vacuous rather than informative: almost every $2\times2$ block
@@ -250,7 +252,7 @@ valid, is vacuous.}
 \label{FigFlip}
 \end{figure}
 
-Remark~1 is checked in two steps, summarised in Figure~S3. On synthetic images whose
+Remark~1 is checked in two steps, summarised in Figure~S4. On synthetic images whose
 intensities are all distinct, the reversal error of every descriptor block is \reversalResidual{} --- exact to
 machine precision. On MNIST, only \tieFreeMean{} of blocks are tie-free, and the deviation from exact reversal is
 large; but it correlates \reversalCorr{} with the tie-free fraction, and recomputing the block histogram on

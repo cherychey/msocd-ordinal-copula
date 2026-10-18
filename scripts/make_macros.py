@@ -112,6 +112,20 @@ def pval(p: float) -> str:
     return f"{p:.2f}"
 
 
+def pSentence(p: float) -> str:
+    """A p-value for running prose: one token, so no spacing can leak.
+
+    Emitted as a whole math expression rather than as a bare relation, because a
+    macro that expands to ``\\ensuremath{<}0.01`` placed after ``p =`` in the
+    text sets as ``p =< 0.01`` and, in some fonts, as inverted punctuation.
+    """
+    if p is None or not np.isfinite(p):
+        return "undefined"
+    if p < 0.01:
+        return "$p<0.01$"
+    return f"$p={p:.2f}$"
+
+
 def define_num(name: str, value: float, digits: int = 3) -> None:
     define(name, num(value, digits))
 
@@ -461,6 +475,8 @@ def main() -> int:
             define_num(f"rep{key}DegLo", float(r["deg_lo"]), 3)
             define_num(f"rep{key}DegHi", float(r["deg_hi"]), 3)
             define(f"rep{key}P", pval(float(r["deg_p_wilcoxon"])))
+            define(f"rep{key}PSentence", pSentence(float(r["deg_p_wilcoxon"])))
+
 
     # ------------------------------------------------------------------ #
     # Holm thresholds across the family of replication tests, and the set that
@@ -531,6 +547,8 @@ def main() -> int:
             define_num(f"ablRep{key}Delta", float(r["acc_clean_mean"]) - base_acc, 3)
             define_num(f"ablRep{key}Deg", float(r["deg_mean"]), 3)
             define(f"ablRep{key}P", pval(float(r["deg_p_wilcoxon"])))
+            define(f"ablRep{key}PSentence", pSentence(float(r["deg_p_wilcoxon"])))
+
 
     # ------------------------------------------------------------------ #
     # full scale

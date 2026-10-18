@@ -460,8 +460,9 @@ Eleven conditions are applied to the images before any descriptor sees them. Eig
 therefore covered by Theorem~\ref{Thm1}: the identity; $\gamma=0.45$ and $\gamma=2.20$; $\log(1+I)$; a
 positive-slope affine map; histogram equalisation (a per-image CDF transform); a per-image random gamma with
 $\gamma_i\sim U(0.4,2.5)$; and a per-image random map $a_i u^{\gamma_i}+b_i$ with $a_i>0$. Three are negative
-controls that the theory does \emph{not} cover, and they are included so that the tables contain a case in which
-\msocd{} also fails: \emph{inversion} ($I\mapsto 255-I$), which is strictly decreasing and therefore only
+controls that the theory does \emph{not} cover, and they are included because a battery of only-covered cases
+would say nothing about where the guarantee stops: \emph{inversion} ($I\mapsto 255-I$), which is strictly
+decreasing and therefore only
 reverses the ordering; a \emph{saturating gain}, which is increasing but not injective; and additive
 \emph{Gaussian noise} at $\sigma=0.05$, which is not pointwise monotone at all. Figure~\ref{FigExamples} shows the
 battery on a row of digits.
@@ -742,8 +743,7 @@ PCA, and it is the pyramid that reverses that. Restricting the pyramid to levels
 \ablRepPyrOneTwoClean{}, and here the intervals *do* separate --- so the level-4 cells earn their place on MNIST, the
 opposite of what the single-run table suggested, and the resolution argument we had offered for dropping them was
 wrong. The second unambiguous finding is that neither block works alone: the exceedance profile reaches
-\ablRepExcClean{} and the rank autocorrelation \ablRepRacClean{}, both far below the full descriptor, and the
-exceedance profile is below the intensity histogram of Table~S2 as well.
+\ablRepExcClean{} and the rank autocorrelation \ablRepRacClean{}, both far below the full descriptor.
 
 What the single run *does* agree with, and what it cannot settle, is worth separating. The one-pass ablation of
 Table~S3 puts the block-pattern histogram alone at \ablBopMnistClean{} against \ablFullMnistClean{} for the full
@@ -762,14 +762,15 @@ single run, and report those components as unresolved rather than as resolved ag
 
 One contrast in this table is significant, and it belongs to an exactly invariant variant, which a careless summary
 of Table~\ref{Tab7} would contradict. The pyramid $1+2$ variant degrades by \ablRepPyrOneTwoDeg{} under the tone maps
-($p = \ablRepPyrOneTwoP$, and it survives a Holm correction across the ten variants while the other nine do not).
+(\ablRepPyrOneTwoPSentence, and it survives a Holm correction across the ten variants while the other nine do not).
 Its coordinates are functions of the ordering just like those of the full descriptor, so the movement cannot come
 from the map: it comes from the same 8-bit quantisation and tie structure that Theorem~\ref{Thm2} bounds and
-Remark~\ref{Rem2} quantifies, and we conjecture that it is larger here because the variant carries a third of the coordinates, so the same
-absolute perturbation is a larger relative one. It is a conjecture and not a result: the two variants with
-fewer coordinates still, the unpyrarnidded one and the rank autocorrelation, show no such effect, so the
-coordinate count alone does not explain it. That is a prediction of the theory rather than a counterexample
-to it --- but it does mean that the statement ``only descriptors without an invariance mechanism move'' holds for
+Remark~\ref{Rem2} quantifies. We conjecture that it is larger here because the variant carries a third of the
+coordinates, so the same absolute perturbation is a larger relative one, but the conjecture is not supported: the
+two variants with fewer coordinates still --- the unpyrarnidded one and the rank autocorrelation --- show no such
+effect, so the coordinate count alone does not explain it. The result is therefore consistent with the theory rather
+than a counterexample to it --- but it does mean that the statement ``only descriptors without an invariance
+mechanism move'' holds for
 the seven-descriptor comparison of Table~\ref{Tab7} and not for this ablation, and we state it that way rather than
 generalising.
 
@@ -868,19 +869,20 @@ On MNIST the clean ordering is stable and clear --- HOG at \repHogMnistKmeansCle
 ahead of \msocd{} at \repMsocdMnistKmeansClean{} and the random-projection control at
 \repRandprojMnistKmeansClean{}, with intervals of $\pm 0.015$ that do not overlap HOG's --- but the tone-map
 contrast is not distinguishable from zero for \msocd{}, HOG or the rank baseline: \msocd{} gives
-\repMsocdMnistKmeansDeg{} with $p = \repMsocdMnistKmeansP{}$, HOG \repHogMnistKmeansDeg{} with
-$p = \repHogMnistKmeansP{}$, raw pixels \repRawMnistKmeansDeg{} with $p = \repRawMnistKmeansP{}$. On MNIST the only contrast that
-survives the Holm correction is the intensity histogram's, and its sign is positive, which by the convention above means the tone map *costs* them accuracy: a
-small loss, consistent with their having no invariance mechanism at all. On CIFAR-10 the picture is the same but
+\repMsocdMnistKmeansDeg{} with \repMsocdMnistKmeansPSentence{}, HOG \repHogMnistKmeansDeg{} with
+\repHogMnistKmeansPSentence{}, raw pixels \repRawMnistKmeansDeg{} with \repRawMnistKmeansPSentence{}. On MNIST the only contrast that
+survives the Holm correction is the intensity histogram's, and its sign is positive, which by the convention above
+means the tone map *costs* it accuracy: a
+small loss, consistent with it having no invariance mechanism at all. On CIFAR-10 the picture is the same but
 flatter: \msocd{} leads on clean data at \repMsocdCifarKmeansClean{} against \repHogCifarKmeansClean{} for HOG,
 and every degradation is below $0.012$.
 
 The conclusion we draw is narrower than the one we started from, and both halves of it need stating. First, the
 effects that this design resolves are small and point the way the thesis predicts: on CIFAR-10 the tone-map
 degradation is resolvable for the three descriptors with no invariance mechanism of their own --- raw pixels at
-\repRawCifarKmeansDeg{} ($p = \repRawCifarKmeansP{}$), the random-projection control at
-\repRandprojCifarKmeansDeg{} ($p = \repRandprojCifarKmeansP{}$) and the intensity histogram at
-\repHistCifarKmeansDeg{} ($p = \repHistCifarKmeansP{}$) --- and is not resolvable for \msocd{}, HOG, the rank
+\repRawCifarKmeansDeg{} (\repRawCifarKmeansPSentence{}), the random-projection control at
+\repRandprojCifarKmeansDeg{} (\repRandprojCifarKmeansPSentence{}) and the intensity histogram at
+\repHistCifarKmeansDeg{} (\repHistCifarKmeansPSentence{}) --- and is not resolvable for \msocd{}, HOG, the rank
 baseline or LBP. That is the predicted sign and the predicted split between descriptors, and it is worth having.
 Second, the magnitude of every resolvable effect is at most $0.012$ --- an order of magnitude below the $0.25$ ACC
 margin that separates \msocd{} from the non-invariant baseline in the simulation. So on real data the invariance
