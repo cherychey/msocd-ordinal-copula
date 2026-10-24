@@ -19,11 +19,12 @@ authors:
   - family-names: Agustina
     given-names: Fitriani
     affiliation: "Department of Mathematics Education, Universitas Pendidikan Indonesia"
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-10-24"
 license: MIT
 repository-code: "https://github.com/cherychey/msocd-ordinal-copula"
-url: "https://github.com/cherychey/msocd-ordinal-copula/releases/tag/v1.0.0"
+url: "https://github.com/cherychey/msocd-ordinal-copula/releases/tag/v1.0.1"
+doi: "10.5281/zenodo.23614828"
 keywords:
   - ordinal patterns
   - permutation entropy

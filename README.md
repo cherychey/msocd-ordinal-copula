@@ -1,8 +1,12 @@
 # MSOCD — Multi-Scale Ordinal–Copula Descriptor
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23614828.svg)](https://doi.org/10.5281/zenodo.23614828)
+
 Descriptor fitur citra **tanpa pelatihan** yang **invarian eksak** terhadap setiap peta
 kecerahan yang naik tegas (*strictly increasing tone map*), untuk klastering citra yang
 tahan terhadap variasi fotometrik.
+
+Versi yang diarsipkan: **v1.0.1**, DOI [10.5281/zenodo.23614828](https://doi.org/10.5281/zenodo.23614828).
 
 Repositori ini adalah artefak lengkap untuk naskah
 
