@@ -20,9 +20,10 @@ authors:
     given-names: Fitriani
     affiliation: "Department of Mathematics Education, Universitas Pendidikan Indonesia"
 version: 1.0.0
-date-released: "2026-01-01"
+date-released: "2026-10-24"
 license: MIT
 repository-code: "https://github.com/cherychey/msocd-ordinal-copula"
+url: "https://github.com/cherychey/msocd-ordinal-copula/releases/tag/v1.0.0"
 keywords:
   - ordinal patterns
   - permutation entropy
