@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build a self-contained upload folder for Overleaf.
+"""Build a self-contained LaTeX upload folder for Overleaf or a journal portal.
 
 ``main.tex`` normally pulls its numbers from ``numbers.tex`` with
 ``\\input{numbers}``.  That is the right design locally --- one generated file
@@ -14,8 +14,8 @@ This script produces a folder that cannot fail that way:
         figures/*.png
         CARA_UPLOAD.md
 
-and a zip of it at ``paper/overleaf.zip``.  Upload that, add ``interact.cls``
-from the Taylor & Francis template, and compile.
+and a zip of it at ``paper/overleaf.zip``.  The manuscript uses the standard
+``article`` class, so no publisher class file is required.
 
     python scripts/bundle_paper.py
     python scripts/bundle_paper.py --no-zip
@@ -44,20 +44,16 @@ INLINE_BANNER = r"""% ----------------------------------------------------------
 
 UPLOAD_MD = """# Cara mengunggah ke Overleaf
 
-Folder ini sudah lengkap kecuali satu berkas yang tidak boleh kami
-redistribusikan.
+Folder ini sudah lengkap dan kompilasinya tidak memerlukan kelas jurnal
+khusus: naskah memakai kelas `article` standar.
 
 ## Langkah
 
 1. Di Overleaf: **New Project -> Upload Project**, lalu unggah
    `overleaf.zip` (atau seluruh isi folder ini).
-2. Unduh **`interact.cls`** dari template LaTeX Taylor & Francis:
-   <https://www.tandfonline.com/> -> *Instructions for Authors* ->
-   *LaTeX template* (bundel **Interact-APA**). Unggah `interact.cls` ke
-   akar proyek.
-3. Pastikan **Main document** proyek adalah `main.tex`.
-4. Compiler: **pdfLaTeX**.
-5. Compile. Karena daftar pustaka memakai `apacite`, butuh beberapa lintasan:
+2. Pastikan **Main document** proyek adalah `main.tex`.
+3. Compiler: **pdfLaTeX**.
+4. Compile. Karena daftar pustaka memakai `apacite`, butuh beberapa lintasan:
    jalankan **Recompile** dua sampai tiga kali, atau pasang `latexmk`.
 
 ## Isi folder
@@ -66,8 +62,8 @@ redistribusikan.
 |---|---|
 | `main.tex` | naskah lengkap; seluruh angka sudah tertanam di dalamnya |
 | `references.bib` | daftar pustaka, dikompilasi dengan `apacite` |
-| `figures/` | sepuluh gambar yang dirujuk naskah |
-| `interact.cls` | **belum ada** — ambil dari template Taylor & Francis |
+| `figures/` | gambar yang dirujuk naskah |
+| `supplement.tex` | suplemen; kompilasi terpisah |
 
 ## Catatan
 
@@ -131,9 +127,8 @@ def main(argv: list[str] | None = None) -> int:
     (OUT / "main.tex").write_text(bundled, encoding="utf-8", newline="\n")
     shutil.copy2(bib_path, OUT / "references.bib")
 
-    # The supplementary material is a separate, standalone document: it uses the
-    # plain article class so that it compiles without interact.cls.  Its macros
-    # are inlined the same way, so it does not need numbers.tex either.
+    # The supplementary material is a separate, standalone article-class document.
+    # Its macros are inlined the same way, so it does not need numbers.tex either.
     supp_path = PAPER / "supplement.tex"
     if supp_path.exists():
         supp = supp_path.read_text(encoding="utf-8")
@@ -174,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  references.bib   {bib_path.stat().st_size / 1024:.1f} KiB")
     if (OUT / "supplement.tex").exists():
         print(f"  supplement.tex   {(OUT / 'supplement.tex').stat().st_size / 1024:.1f} KiB "
-              "(compile separately; uses article.cls, not interact.cls)")
+              "(compile separately)")
     print(f"  figures/         {len(figures)} berkas (hanya yang dirujuk naskah)")
     print(f"  CARA_UPLOAD.md")
 
@@ -184,10 +179,9 @@ def main(argv: list[str] | None = None) -> int:
                 if path.is_file():
                     zf.write(path, path.relative_to(OUT))
         print(f"\nwrote {ZIP}  ({ZIP.stat().st_size / 1024:.0f} KiB)")
-        print("unggah berkas zip ini ke Overleaf, lalu tambahkan interact.cls")
+        print("unggah berkas zip ini ke Overleaf; tidak diperlukan berkas kelas tambahan")
 
-    print("\ncatatan: interact.cls TIDAK disertakan (lisensi Taylor & Francis).")
-    print("         unduh dari template Interact-APA dan unggah ke akar proyek.")
+    print("\ncatatan: naskah memakai kelas article standar.")
     return 0
 
 

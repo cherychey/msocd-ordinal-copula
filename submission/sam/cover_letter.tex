@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xurl}
+\usepackage{parskip}
+
+\begin{document}
+
+\begin{flushright}
+30 December 2026
+\end{flushright}
+
+\noindent
+Prof.\ Cinzia Viroli\\
+Editor-in-Chief\\
+\emph{Statistical Analysis and Data Mining: The ASA Data Science Journal}
+
+\vspace{1em}
+\noindent Dear Professor Viroli,
+
+On behalf of my co-authors, Utari Wijayanti and Fitriani Agustina, I submit our manuscript
+entitled ``Invariance Is Not Free: A Multi-Scale Ordinal--Correlation Descriptor for
+Photometrically Robust Clustering'' for consideration as a Research Article in
+\emph{Statistical Analysis and Data Mining: The ASA Data Science Journal}.
+
+The manuscript asks a statistical question that arises whenever image clustering is preceded
+by photometric normalisation: how much discriminative accuracy does exact invariance to
+monotone tone maps cost on clean images, and how much does it buy when the tone map is
+unknown? We introduce the Multi-Scale Ordinal--Correlation Descriptor (MSOCD), built from
+histograms of $2\times2$ block orderings, neighbour exceedance profiles and a rank
+correlogram evaluated over dyadic scales and a spatial pyramid. Every coordinate depends only
+on the ordering of intensities. We prove that MSOCD is exactly invariant to every strictly
+increasing tone map, bound its finite-sample deviation under bounded perturbations, and
+characterise its behaviour under strictly decreasing maps. We also view its coordinates as
+plug-in averages of bounded local statistics, derive a central limit theorem under standard
+stationarity and mixing conditions, and point out the distribution-free consequence of exact
+invariance under monotone photometric nuisance.
+
+The empirical component is a paired, reproducible factorial study with eight descriptors,
+eleven photometric conditions and four clustering back-ends, covering a controlled simulation
+with known ground truth, a small benchmark, MNIST and CIFAR-10, replication over independent
+subsamples, ablations, a full-scale MNIST run and a stress test with a different random
+monotone tone curve for every image. We report mixed results rather than a one-sided claim:
+exact invariance is inexpensive and has the predicted consequences, but on clean real images
+it costs accuracy relative to HOG on greyscale MNIST, and at the sample sizes studied the
+downstream clustering benchmark cannot resolve a practical advantage under unknown tone
+maps. Twenty-eight tone-map contrasts are tested with Holm correction; five survive and all
+belong to descriptors without an exact invariance mechanism. The benefit is established by
+the theory and the controlled simulation, not by the real-data benchmarks.
+
+We believe the manuscript fits the journal's interest in rigorous statistical approaches,
+data-mining methods and objective evaluation. Its reproducibility is deliberately part of
+the contribution: every number in the paper is generated from the reported CSV tables, and
+the code is publicly available. The complete code, generated tables, figures and seeds are
+at \url{https://github.com/cherychey/msocd-ordinal-copula}, archived at DOI
+\url{https://doi.org/10.5281/zenodo.23614828}. The supplementary material is provided as a
+separate PDF.
+
+The manuscript is not published and is not under consideration elsewhere. The authors
+declare no conflict of interest. This work was supported by Universitas Pendidikan Indonesia
+under the Riset Afirmasi Dosen programme (Contract No.\ 990/UN40.F7/PT.01.01/2026).
+
+Thank you for considering our submission.
+
+\vspace{1em}
+\noindent Sincerely,\\[1.5em]
+Husty Serviana Husain (corresponding author)\\
+Department of Mathematics Education\\
+Universitas Pendidikan Indonesia\\
+Bandung, Indonesia\\
+E-mail: \texttt{serviana@upi.edu}\\
+ORCID: 0009-0000-1347-4027
+
+\end{document}

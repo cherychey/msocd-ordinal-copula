@@ -11,9 +11,8 @@ Versi yang diarsipkan: **v1.0.1**, DOI [10.5281/zenodo.23614828](https://doi.org
 Repositori ini adalah artefak lengkap untuk naskah
 
 > **Invariance Is Not Free: A Multi-Scale Ordinal–Correlation Descriptor for Photometrically
-> Robust Clustering, with a Reproducible Study on MNIST and CIFAR-10**
-> H. S. Husain, U. Wijayanti, F. Agustina — *Communications in Statistics – Simulation
-> and Computation* (dikirim).
+> Robust Clustering**
+> H. S. Husain, U. Wijayanti, F. Agustina — *Statistical Analysis and Data Mining: The ASA Data Science Journal* (naskah disiapkan untuk dikirim).
 
 Setiap angka di dalam naskah dihasilkan otomatis dari tabel CSV di `results/tables/`,
 sehingga teks tidak mungkin menyimpang dari hasil eksperimen.
@@ -161,9 +160,10 @@ python scripts/bundle_paper.py      # -> paper/overleaf/ dan paper/overleaf.zip
 ```
 
 Bundel itu menyalin-tempel isi `numbers.tex` ke dalam `main.tex`, menyalin hanya
-sepuluh gambar yang benar-benar dirujuk, dan menyertakan panduan unggah. Unggah
-`paper/overleaf.zip` lewat *New Project → Upload Project*, tambahkan
-`interact.cls` dari template Taylor & Francis, lalu compile dengan pdfLaTeX.
+gambar yang benar-benar dirujuk, dan menyertakan panduan unggah. Unggah
+`paper/overleaf.zip` lewat *New Project → Upload Project* lalu compile dengan
+pdfLaTeX. Naskah memakai kelas `article` standar (format bebas Wiley), jadi tidak
+diperlukan berkas kelas jurnal tambahan.
 
 **Penting — jalankan tahap secara berurutan, jangan paralel.** Back-end klastering
 `ward`, `average` dan `spectral` mengalokasikan matriks $O(n^2)$; menjalankan empat

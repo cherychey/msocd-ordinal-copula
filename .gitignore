@@ -1,4 +1,4 @@
-﻿# Byte-compiled / caches
+# Byte-compiled / caches
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -38,6 +38,11 @@ paper/overleaf/
 paper/overleaf.zip
 paper/overleaf-preview.pdf
 paper/supplement-preview.pdf
+
+# Submission package: compiled PDFs and archives are generated from the
+# manuscript sources and are kept on disk, not committed.
+submission/sam/*.pdf
+submission/sam/*.zip
 
 # Backup of the paper's tables taken by notebooks/07_produksi_csv.ipynb when it
 # runs in quick mode

@@ -60,6 +60,7 @@ BUILTIN = {
     "mathcal", "mathbb", "operatorname", "widehat", "widetilde",
     "newline", "linebreak", "item", "enumerate", "itemize", "figure",
     "table", "tabular", "subfig", "subfloat", "setlength", "renewcommand",
+    "date", "linenumbers", "theoremstyle", "emergencystretch",
     "providecommand", "fontsize", "selectfont", "bibhang",
     "bibliographytypesize", "small", "footnotesize", "scriptsize", "tiny",
     "normalsize", "large", "Large", "huge", "Huge", "textbackslash",
