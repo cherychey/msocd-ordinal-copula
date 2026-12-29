@@ -1109,8 +1109,10 @@ no training --- and on clean data it is competitive rather than dominant: first 
 HOG and a random projection. Second, the mechanism is exactly what the theory says it is. Under a tone map the
 features do not move at all; what movement remains is 8-bit quantisation, which Theorem~\ref{Thm2} bounds and the
 simulation measures at $0.02$--$0.03$ in total variation, and the tie structure of Remark~\ref{Rem2}. Third, in
-the controlled simulation, where competing descriptors are not normalised, invariance is what governs the ranking
-and \msocd{} leads by a margin of roughly $0.25$ ACC that no run-to-run variation can explain.
+the controlled simulation, where competing descriptors are not normalised, \msocd{} leads by a margin of roughly
+$0.25$ ACC, but the rank baseline is also invariant and much weaker (\simidentityMsocdAcc{} against
+\simidentityRankAcc{}); that margin therefore reflects local structure as well as invariance, and does not
+isolate invariance alone.
 
 The caveat is that this ranking survives replication only in sign, not in size. Section~\ref{Sec67} replicates the
 tone-map contrast over \nRepsMnist{} subsamples and finds that on CIFAR-10 the degradation is resolvable for the
