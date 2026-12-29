@@ -240,7 +240,7 @@ src/msocd/
 notebooks/         tujuh notebook Jupyter (dibangun oleh scripts/build_notebooks.py)
 experiments/       driver tiap tabel
 scripts/           unduh data, gambar, makro, notebook, shim pip
-tests/             116 unit test
+tests/             120 unit test
 paper/             main.tex, references.bib, numbers.tex, figures/
 results/           tables/ (CSV + meta), figures/ (PNG), logs/
 ```

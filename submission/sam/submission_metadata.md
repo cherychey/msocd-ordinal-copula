@@ -1,13 +1,13 @@
 # Metadata submisi — Statistical Analysis and Data Mining (Wiley)
 
-Disiapkan: 30 Desember 2026. Status: **draf; belum dikirim**.
+Disiapkan: 30 Desember 2026. Status: **draf; belum dikirim**. Pada 30 Desember 2026 penulis meminta target berganti ke jurnal Q2 tanpa APC dan meminta review Q1 lebih dulu; **jangan kirim ke SAM tanpa instruksi baru**.
 
 ## Artikel
 
 - Article type: **Research Article** (artikel penuh; bukan Short Paper/Letters)
 - Title: **Invariance Is Not Free: A Multi-Scale Ordinal–Correlation Descriptor for Photometrically Robust Clustering**
 - Running title (36 karakter): **Ordinal-correlation image descriptor**
-- Abstract: lihat `manuscript.pdf` / `paper/main.tex`; 188 kata menurut hitungan konservatif (batas jurnal 80–200 kata)
+- Abstract: lihat `manuscript.pdf` / `paper/main.tex`; 195 kata menurut hitungan konservatif (batas jurnal 80–200 kata)
 - Keywords (6): Ordinal patterns; rank statistics; invariance; clustering; image descriptors; reproducibility
 - Bahasa: Inggris
 - Jumlah halaman naskah: 28 halaman (format artikel bebas; jurnal tidak menetapkan batas halaman untuk Research Article)
@@ -20,11 +20,11 @@ Disiapkan: 30 Desember 2026. Status: **draf; belum dikirim**.
    - ORCID: 0009-0000-1347-4027 (terverifikasi lewat API publik ORCID untuk nama tersebut)
 2. **Utari Wijayanti**
    - Afiliasi: Department of Mathematics Education, Universitas Pendidikan Indonesia, Bandung, Indonesia
-   - E-mail: belum tersedia (perlu diisi di portal)
+   - E-mail: utari@upi.edu
    - ORCID: tidak ditemukan di pendaftaran publik ORCID; dapat dikosongkan atau diisi oleh penulis
 3. **Fitriani Agustina**
    - Afiliasi: Department of Mathematics Education, Universitas Pendidikan Indonesia, Bandung, Indonesia
-   - E-mail: belum tersedia (perlu diisi di portal)
+   - E-mail: fitriani_agustina@upi.edu
    - ORCID: 0000-0002-3025-4971 (terverifikasi lewat API publik ORCID)
 
 Urutan penulis sesuai naskah: Husty Serviana Husain; Utari Wijayanti; Fitriani Agustina.
@@ -52,7 +52,6 @@ Urutan penulis sesuai naskah: Husty Serviana Husain; Utari Wijayanti; Fitriani A
 
 ## Berkas yang masih perlu dibuat/diunggah
 
-- [ ] E-mail kedua co-author untuk formulir penulis
 - [ ] ORCID Utari Wijayanti (opsional jika portal mengizinkan kosong)
 - [ ] Konfirmasi bahwa seluruh penulis telah membaca dan menyetujui isi naskah serta pengajuan ini
 - [ ] Konfirmasi akhir penulis korespondensi sebelum menekan tombol **Submit**
