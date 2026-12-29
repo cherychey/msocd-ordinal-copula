@@ -99,13 +99,21 @@ STAGES: dict[str, tuple] = {
                    "mnist", "cifar10", "replication_ablation_mnist"],
         "bootstrap intervals and signed-rank tests for the replication",
     ),
+    "practical-mnist": (
+        lambda a: ["run_practical.py", "--dataset", "mnist", "--n", str(a.n)],
+        "stress test under unknown per-image tone curves, MNIST",
+    ),
+    "practical-cifar10": (
+        lambda a: ["run_practical.py", "--dataset", "cifar10", "--n", str(a.n)],
+        "stress test under unknown per-image tone curves, CIFAR-10",
+    ),
 }
 
 DEFAULT_ORDER = ["theory", "simulation", "digits", "digits-ablation",
                  "mnist", "mnist-ablation", "cifar10", "cifar10-ablation",
                  "stability", "replication-mnist", "replication-cifar10",
                  "replication-ablation", "replication-analysis",
-                 "fullscale"]
+                 "practical-mnist", "practical-cifar10", "fullscale"]
 
 
 def main(argv: list[str] | None = None) -> int:

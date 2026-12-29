@@ -98,6 +98,47 @@ def per_image_affine_gamma(X: np.ndarray, rng: RNG) -> np.ndarray:
     return _keep_dtype(X, v)
 
 
+def per_image_monotone_spline(X: np.ndarray, rng: RNG,
+                              n_knots: int = 6) -> np.ndarray:
+    """A different random strictly increasing piecewise-linear tone curve per image.
+
+    Knots are equally spaced on ``[0, 1]``; their values are a random increasing
+    sequence with the endpoints fixed at 0 and 1.  This models a camera response
+    or in-camera contrast curve that differs from image to image and is unknown
+    to the analyst: no single global normalisation can undo it.  Because every
+    curve is strictly increasing (almost surely), MSOCD is invariant to it in
+    exact arithmetic, while descriptors that depend on intensities are not.
+    """
+    u = _to_unit(X)
+    n = u.shape[0]
+    x_knots = np.linspace(0.0, 1.0, n_knots + 2)
+    interior = np.sort(rng.uniform(0.02, 0.98, size=(n, n_knots)), axis=1)
+    y_knots = np.concatenate([np.zeros((n, 1)), interior, np.ones((n, 1))], axis=1)
+    flat = u.reshape(n, -1)
+    out = np.empty_like(flat)
+    for i in range(n):
+        out[i] = np.interp(flat[i], x_knots, y_knots[i])
+    return _keep_dtype(X, out.reshape(u.shape))
+
+
+def per_image_logistic_tone(X: np.ndarray, rng: RNG,
+                            a_lo: float = 0.5, a_hi: float = 4.0,
+                            b_lo: float = -1.0, b_hi: float = 1.0) -> np.ndarray:
+    """A different random strictly increasing logistic tone curve per image.
+
+    ``v = sigmoid(a * logit(u) + b)`` with a > 0 and per-image a, b.  This is a
+    stronger contrast change than a gamma family and still strictly increasing,
+    so MSOCD is invariant to it in exact arithmetic.
+    """
+    u = np.clip(_to_unit(X), 1e-4, 1.0 - 1e-4)
+    logit = np.log(u / (1.0 - u))
+    shape = (u.shape[0],) + (1,) * (u.ndim - 1)
+    a = rng.uniform(a_lo, a_hi, size=shape)
+    b = rng.uniform(b_lo, b_hi, size=shape)
+    v = 1.0 / (1.0 + np.exp(-(a * logit + b)))
+    return _keep_dtype(X, v)
+
+
 def histogram_equalisation(X: np.ndarray, rng: RNG,
                            levels: int = 256) -> np.ndarray:
     """Per-image CDF transform, the classical monotone contrast enhancement."""
@@ -182,6 +223,8 @@ MONOTONE_MAPS: dict[str, Callable[[np.ndarray, RNG], np.ndarray]] = {
     "hist_equalisation": histogram_equalisation,
     "per_image_gamma": per_image_gamma,
     "per_image_affine_gamma": per_image_affine_gamma,
+    "per_image_spline": per_image_monotone_spline,
+    "per_image_logistic": per_image_logistic_tone,
 }
 
 DECREASING_MAPS: dict[str, Callable[[np.ndarray, RNG], np.ndarray]] = {
@@ -211,6 +254,8 @@ DISTORTION_LABELS: dict[str, str] = {
     "hist_equalisation": "hist. eq.",
     "per_image_gamma": "per-image $\\gamma$",
     "per_image_affine_gamma": "per-image $a u^\\gamma+b$",
+    "per_image_spline": "per-image spline",
+    "per_image_logistic": "per-image logistic",
     "inversion": "inversion",
     "negative_gamma": "decreasing $\\gamma$",
     "gaussian_noise_0.05": "noise $\\sigma=0.05$",

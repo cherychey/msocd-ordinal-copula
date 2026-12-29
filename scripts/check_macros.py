@@ -56,6 +56,8 @@ BUILTIN = {
     "subset", "subseteq", "supset", "cup", "cap", "forall", "exists", "mid",
     "mapsto", "iff", "implies", "prec", "succ", "setminus", "left", "right",
     "big", "Big", "bigg", "Bigg", "qquad", "quad", "hspace", "vspace",
+    "Longrightarrow", "Rightarrow", "longrightarrow", "Longleftarrow",
+    "mathcal", "mathbb", "operatorname", "widehat", "widetilde",
     "newline", "linebreak", "item", "enumerate", "itemize", "figure",
     "table", "tabular", "subfig", "subfloat", "setlength", "renewcommand",
     "providecommand", "fontsize", "selectfont", "bibhang",

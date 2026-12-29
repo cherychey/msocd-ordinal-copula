@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or the accompanying study, please cite it as below."
-title: "MSOCD: Multi-Scale Ordinal-Copula Descriptor"
+title: "MSOCD: Multi-Scale Ordinal-Correlation Descriptor"
 abstract: >-
   A training-free image descriptor built only from ordinal (rank) statistics of
   local intensity patterns, evaluated over a dyadic scale family and a spatial
@@ -29,7 +29,7 @@ keywords:
   - ordinal patterns
   - permutation entropy
   - rank statistics
-  - copula
+  - rank correlation
   - invariance
   - clustering
   - MNIST

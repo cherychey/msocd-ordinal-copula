@@ -1,4 +1,4 @@
-"""MSOCD -- Multi-Scale Ordinal--Copula Descriptor for invariant clustering.
+"""MSOCD -- Multi-Scale Ordinal--Correlation Descriptor for invariant clustering.
 
 The package implements a training-free feature map for images whose coordinates
 are ordinal (rank) statistics of local intensity patterns, evaluated over a

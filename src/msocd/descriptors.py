@@ -1,4 +1,4 @@
-"""Multi-Scale Ordinal--Copula Descriptor (MSOCD).
+"""Multi-Scale Ordinal--Correlation Descriptor (MSOCD).
 
 The descriptor maps an image to a vector of *ordinal* statistics evaluated on a
 dyadic family of scales.  Three blocks are computed per scale:
@@ -16,11 +16,11 @@ dyadic family of scales.  Three blocks are computed per scale:
     histogram on ``{0, ..., 8}`` grades the local extremum structure; it is the
     coarsening of the 256-bin local binary pattern that is stable under noise.
 
-``rac``  rank autocorrelation (copula correlogram)
+``rac``  rank autocorrelation (rank correlogram)
     The image grid is replaced by its rank transform ``R`` (an exact, distribution
     free normalisation) and the Pearson correlation of ``R`` with its shift by
     each of the eight unit offsets is recorded.  This is a rank-based analogue of
-    the autocorrelation function and therefore a copula dependence summary.
+    the autocorrelation function and therefore a rank-based dependence measure.
 
 ``ent``  ordinal pattern entropy
     The normalised Shannon entropy of the ``bop`` histogram.
@@ -408,7 +408,7 @@ def valid_strides(shape: Sequence[int], n_scales: int, base_stride: int) -> list
 
 
 class MSOCD:
-    """Multi-Scale Ordinal--Copula Descriptor.
+    """Multi-Scale Ordinal--Correlation Descriptor.
 
     Examples
     --------

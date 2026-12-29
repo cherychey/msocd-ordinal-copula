@@ -288,7 +288,7 @@ def nb_descriptor():
 # 01 — Bedah deskriptor MSOCD
 
 Notebook ini memperlihatkan apa yang sebenarnya dihitung oleh
-*Multi-Scale Ordinal–Copula Descriptor*: tiga blok ordinal, piramida spasial,
+*Multi-Scale Ordinal–Correlation Descriptor*: tiga blok ordinal, piramida spasial,
 dan mengapa invariansinya eksak.
 """),
         code(PREAMBLE),

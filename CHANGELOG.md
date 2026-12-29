@@ -1,4 +1,23 @@
-﻿## 2026-10-17 (lanjutan) — `fullscale_mnist` dijalankan ulang dengan `n_init=50`
+## 2026-12-29 - uji tekanan kurva nada per gambar, dan penamaan ulang blok korelasi
+
+Menanggapi penolakan CSSC (manuscript 264328188), naskah tidak lagi memakai nama
+"Ordinal--Copula": blok ketiga adalah korelasi peringkat dengan delapan
+pergeseran, dan naskah kini menyatakan secara eksplisit bahwa tidak ada model
+kopula parametrik yang diestimasi. Nama metode menjadi Multi-Scale
+Ordinal--Correlation Descriptor (akronim MSOCD tetap).
+
+Dua distorsi monoton baru ditambahkan ke `src/msocd/distortions.py`:
+`per_image_logistic` (kurva logistik acak per gambar) dan `per_image_spline`
+(spline monoton acak per gambar). `experiments/run_practical.py` menjalankan
+7 deskriptor x 3 kondisi x 4 back-end klastering pada 4000 citra MNIST dan
+CIFAR-10, menghasilkan `results/tables/practical_{mnist,cifar10}.csv` beserta
+meta-nya. Hasilnya campuran dan dilaporkan apa adanya: di MNIST kurva logistik
+per gambar membuat MSOCD paling stabil (degradasi 0.002), tetapi di CIFAR-10
+keunggulan itu tidak berulang (degradasi 0.032).
+
+---
+
+## 2026-10-17 (lanjutan) — `fullscale_mnist` dijalankan ulang dengan `n_init=50`
 
 `fullscale_mnist.csv` dan `fullscale_mnist_confirm.csv` terakhir dibuat 10
 Oktober, yaitu **sebelum** `n_init` diubah dari 10 ke 50. Baris `kmeans` di

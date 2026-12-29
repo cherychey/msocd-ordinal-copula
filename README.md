@@ -1,4 +1,4 @@
-# MSOCD — Multi-Scale Ordinal–Copula Descriptor
+# MSOCD — Multi-Scale Ordinal–Correlation Descriptor
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23614828.svg)](https://doi.org/10.5281/zenodo.23614828)
 
@@ -10,7 +10,7 @@ Versi yang diarsipkan: **v1.0.1**, DOI [10.5281/zenodo.23614828](https://doi.org
 
 Repositori ini adalah artefak lengkap untuk naskah
 
-> **Invariance Is Not Free: A Multi-Scale Ordinal–Copula Descriptor for Photometrically
+> **Invariance Is Not Free: A Multi-Scale Ordinal–Correlation Descriptor for Photometrically
 > Robust Clustering, with a Reproducible Study on MNIST and CIFAR-10**
 > H. S. Husain, U. Wijayanti, F. Agustina — *Communications in Statistics – Simulation
 > and Computation* (dikirim).
@@ -33,7 +33,7 @@ MSOCD dibangun **hanya** dari statistik peringkat (*rank*) intensitas lokal:
 |---|---|---|
 | `bop` | histogram 24 pola ordinal blok 2×2 | 24 |
 | `exc` | histogram jumlah tetangga yang melebihi pusat, 0…8 | 9 |
-| `rac` | korelasi peringkat dengan 8 pergeseran satuan (*copula correlogram*) | 8 per skala |
+| `rac` | korelasi peringkat dengan 8 pergeseran satuan (*rank correlogram*) | 8 per skala |
 | `ent` | entropi permutasi dari histogram `bop` | 1 per skala |
 
 Ketiga blok dievaluasi pada **keluarga skala diadik** `s ∈ {1, 2, 4}` dan **piramida
@@ -210,6 +210,7 @@ python scripts/run_notebooks.py --quick --in-process   # cadangan tanpa kernel
 | `experiments/run_fullscale.py --dataset {mnist,cifar10}` | `fullscale_<dataset>*.csv` |
 | `experiments/run_stability.py --dataset {digits,mnist,cifar10}` | `stability_<dataset>.csv` |
 | `experiments/run_replication.py --dataset {mnist,cifar10}` | `replication_<dataset>.csv` |
+| `experiments/run_practical.py --dataset {mnist,cifar10}` | `practical_<dataset>.csv` (per-image tone curves) |
 | `scripts/analyse_replication.py` | `replication_*_summary.csv` (mean, CI bootstrap, uji Wilcoxon) |
 | `scripts/build_notebooks.py` | `notebooks/*.ipynb` |
 | `scripts/run_notebooks.py` | menjalankan semua notebook dan melaporkan kegagalan sel |

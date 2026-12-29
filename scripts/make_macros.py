@@ -616,6 +616,38 @@ def main() -> int:
                            float(sub["acc"].mean()), 3)
 
     # ------------------------------------------------------------------ #
+    # practical stress test: unknown per-image tone curves
+    # ------------------------------------------------------------------ #
+    PRACTICAL_NAMES = ("msocd", "hog", "raw", "rank", "hist64", "lbp", "randproj")
+    for ds in ("mnist", "cifar10"):
+        pr = read(f"practical_{ds}")
+        if pr is None:
+            continue
+        tag = "Mnist" if ds == "mnist" else "Cifar"
+        for cond, key in (("identity", "Clean"),
+                          ("per_image_logistic", "Logistic"),
+                          ("per_image_spline", "Spline")):
+            sub = pr[pr["condition"] == cond]
+            if sub.empty:
+                continue
+            for name in PRACTICAL_NAMES:
+                row = sub[sub["descriptor"] == name]
+                if len(row):
+                    define_num(f"prac{name.capitalize()}{tag}{key}",
+                               float(row["acc"].mean()), 3)
+        for cond, key in (("per_image_logistic", "Logistic"),
+                          ("per_image_spline", "Spline")):
+            for name in PRACTICAL_NAMES:
+                cl = pr[(pr["descriptor"] == name)
+                        & (pr["condition"] == "identity")]["acc"].mean()
+                tn = pr[(pr["descriptor"] == name)
+                        & (pr["condition"] == cond)]["acc"].mean()
+                if np.isfinite(cl) and np.isfinite(tn):
+                    define_num(f"pracDeg{name.capitalize()}{tag}{key}",
+                               float(cl - tn), 3)
+        define_num(f"pracN{tag}", float(pr["n"].iloc[0]), 0)
+
+    # ------------------------------------------------------------------ #
     # environment / runtime
     # ------------------------------------------------------------------ #
     meta = TABLES / "grid_mnist_main.meta.json"
