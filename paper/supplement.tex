@@ -269,4 +269,36 @@ synthetic images with no ties at all, the reversal is exact at every scale.}
 \label{FigReversal}
 \end{figure}
 
+\section*{S6\quad Direct paired contrasts of MSOCD against HOG}
+
+Table~S5 reports the paired differences MSOCD minus HOG in clean ACC and in tone-map
+degradation, over 20 replications, two clustering back-ends and two datasets. The full
+48-contrast family (MSOCD minus each of six competitors, for clean ACC and degradation)
+is in \path{results/tables/replication_pairwise_summary.csv}; of these 48 contrasts,
+\pairNSig{} survive Holm correction, all \pairNSigClean{} belong to clean ACC, and none
+of the \pairNSigDeg{} degradation contrasts survives.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Paired contrasts of MSOCD against HOG. For clean ACC, positive values favour
+MSOCD; for degradation, negative values mean MSOCD degrades less than HOG. Intervals
+are percentile bootstrap 95\% intervals over 20 replications; $p_{\mathrm{Holm}}$ is
+adjusted across all 48 paired contrasts.}
+\label{TabPairwiseS}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+& & \multicolumn{2}{c}{Clean ACC} & \multicolumn{2}{c}{Degradation} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Dataset & Back-end & MSOCD$-$HOG [95\% CI] & $p_{\mathrm{Holm}}$ & MSOCD$-$HOG [95\% CI] & $p_{\mathrm{Holm}}$ \\
+\midrule
+MNIST & $k$-means & \pairMsocdHogMnistKmeansClean{} [\pairMsocdHogMnistKmeansCleanLo, \pairMsocdHogMnistKmeansCleanHi] & \pairMsocdHogMnistKmeansCleanPHolm & \pairMsocdHogMnistKmeansDeg{} [\pairMsocdHogMnistKmeansDegLo, \pairMsocdHogMnistKmeansDegHi] & \pairMsocdHogMnistKmeansDegPHolm \\
+MNIST & Ward & \pairMsocdHogMnistWardClean{} [\pairMsocdHogMnistWardCleanLo, \pairMsocdHogMnistWardCleanHi] & \pairMsocdHogMnistWardCleanPHolm & \pairMsocdHogMnistWardDeg{} [\pairMsocdHogMnistWardDegLo, \pairMsocdHogMnistWardDegHi] & \pairMsocdHogMnistWardDegPHolm \\
+CIFAR-10 & $k$-means & \pairMsocdHogCifarKmeansClean{} [\pairMsocdHogCifarKmeansCleanLo, \pairMsocdHogCifarKmeansCleanHi] & \pairMsocdHogCifarKmeansCleanPHolm & \pairMsocdHogCifarKmeansDeg{} [\pairMsocdHogCifarKmeansDegLo, \pairMsocdHogCifarKmeansDegHi] & \pairMsocdHogCifarKmeansDegPHolm \\
+CIFAR-10 & Ward & \pairMsocdHogCifarWardClean{} [\pairMsocdHogCifarWardCleanLo, \pairMsocdHogCifarWardCleanHi] & \pairMsocdHogCifarWardCleanPHolm & \pairMsocdHogCifarWardDeg{} [\pairMsocdHogCifarWardDegLo, \pairMsocdHogCifarWardDegHi] & \pairMsocdHogCifarWardDegPHolm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \end{document}

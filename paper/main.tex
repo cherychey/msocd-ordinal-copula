@@ -1,6 +1,7 @@
 %-------------------------------------------------------------------------------
-% Manuscript prepared for submission to
-%   Statistical Analysis and Data Mining: The ASA Data Science Journal (Wiley)
+% Canonical manuscript source (generic article class). The Elsevier
+% elsarticle version for JVCI is generated into submission/jvci by
+% scripts/build_jvci.py.
 %
 % Free-format initial submission: article class, single column, 12 pt, line
 % numbers.  Required files in this folder: numbers.tex, references.bib, figures/*.png
@@ -67,7 +68,7 @@ study crosses up to
 \nDescriptors{} descriptors, \nConditions{} conditions and \nClusterers{} clustering algorithms on simulation,
 a small benchmark, MNIST and CIFAR-10. In simulation, where competitors are not normalised, \msocd{} reaches
 ACC \simidentityMsocdAcc{} against \simidentityRankAcc{} for the rank baseline. On real data it is cheap but not
-free: under shared tone maps it costs little on colour images (\msocd{} leads at \accMSOCDCifarClean{}), but a
+free: under shared tone maps it costs little on colour images (\msocd{} is competitive at \accMSOCDCifarClean{}), but a
 per-image logistic curve costs it \pracDegMsocdCifarLogistic{} there; on greyscale it trails HOG at
 \accHogMnistClean{} against \accMSOCDMnistClean{}. Of \nHolmTests{} tone-map contrasts, five
 survive Holm correction and all belong to descriptors with no invariance mechanism. Theory and simulation
@@ -143,8 +144,8 @@ from the artefacts.
 
 The headline finding is a trade-off, and its shape is not the one we expected. On clean images the strongest
 competitor is \bestMnistClean{} on MNIST with ACC \bestMnistCleanAcc{} and \bestCifarClean{} on CIFAR-10 with ACC
-\bestCifarCleanAcc{}, against \accMSOCDMnistClean{} and \accMSOCDCifarClean{} for \msocd{}: first on CIFAR-10,
-but only \rankMSOCDMnistCleanOrd{} on MNIST. In the controlled simulation, where the competing descriptors are not
+\bestCifarCleanAcc{}, against \accMSOCDMnistClean{} and \accMSOCDCifarClean{} for \msocd{}: \msocd{} is slightly
+ahead on CIFAR-10 but only \rankMSOCDMnistCleanOrd{} on MNIST. In the controlled simulation, where the competing descriptors are not
 normalised, \msocd{} and the rank baseline are the only two with exact invariance, and they are the only ones
 that do not move under the tone maps. Their clean accuracies differ sharply
 (\simidentityMsocdAcc{} against \simidentityRankAcc{}), so that comparison isolates the local ordinal structure
@@ -161,7 +162,7 @@ independent subsamples with both arms computed on the same images. The sign is r
 descriptors with no invariance mechanism of their own --- raw pixels, the random projection and the intensity
 histogram --- degrade measurably, while \msocd{}, HOG and the rank baseline do not. The size is not: every resolvable effect is at most $0.012$,
 against a $0.25$ ACC margin in the simulation. What survives replication reliably is the clean ordering (HOG first
-on MNIST, \msocd{} first on CIFAR-10) and the fact that exact invariance costs little on colour images under
+on MNIST, \msocd{} nominally ahead on CIFAR-10) and the fact that exact invariance costs little on colour images under
 globally shared tone maps. The evidence for the invariance mechanism is the theory and the controlled simulation;
 the real-data experiments are there
 to show what that guarantee costs and how far it carries at the sample sizes these benchmarks support.
@@ -914,7 +915,7 @@ contrast is not distinguishable from zero for \msocd{}, HOG or the rank baseline
 survives the Holm correction is the intensity histogram's, and its sign is positive, which by the convention above
 means the tone map \emph{costs} it accuracy: a
 small loss, consistent with it having no invariance mechanism at all. On CIFAR-10 the picture is the same but
-flatter: \msocd{} leads on clean data at \repMsocdCifarKmeansClean{} against \repHogCifarKmeansClean{} for HOG,
+flatter: \msocd{} is nominally ahead on clean data at \repMsocdCifarKmeansClean{} against \repHogCifarKmeansClean{} for HOG,
 and every degradation is below $0.012$.
 
 The conclusion we draw is narrower than the one we started from, and both halves of it need stating. First, the
@@ -927,13 +928,28 @@ baseline or LBP. That is the predicted sign and the predicted split between desc
 Second, the magnitude of every resolvable effect is at most $0.012$ --- an order of magnitude below the $0.25$ ACC
 margin that separates \msocd{} from the non-invariant baseline in the simulation. So on real data the invariance
 property is \emph{detectable in sign but negligible in size} relative to the sampling noise of the clustering step, and
-what the benchmarks reliably measure is the clean ordering, where HOG leads on MNIST and \msocd{} leads on
-CIFAR-10. The evidence for the invariance mechanism therefore rests on the theory and the controlled simulation of
+what the benchmarks reliably measure is the clean ordering, where HOG leads on MNIST and \msocd{} is nominally
+ahead on CIFAR-10 by a small margin that direct paired tests do not resolve after family-wise correction. The
+evidence for the invariance mechanism therefore rests on the theory and the controlled simulation of
 Section~\ref{Sec62}, where the ground truth is known and the competing descriptors are not normalised; the real
 benchmarks establish that the property costs little on colour images under globally shared tone maps, though a
 per-image logistic curve costs MSOCD \pracDegMsocdCifarLogistic{} ACC on CIFAR-10, and that its benefit is far
 below the noise of a realistic clustering pipeline. We prefer this statement to quoting a $0.02$ difference whose interval
 contains zero.
+
+The degradation tests above compare each descriptor with zero. Direct paired contrasts of \msocd{} against each
+competitor are given in Table~S6: across \pairNTotal{} tests (two datasets, two back-ends, six competitors, and
+the two outcomes clean ACC and degradation), \pairNSig{} survive Holm correction, all \pairNSigClean{} of them
+belong to clean ACC, and \pairNSigDeg{} degradation contrasts survive. On MNIST, \msocd{} is below HOG by
+\pairMsocdHogMnistKmeansClean{} (k-means; 95\% CI \pairMsocdHogMnistKmeansCleanLo{} to
+\pairMsocdHogMnistKmeansCleanHi) and \pairMsocdHogMnistWardClean{} (Ward), and above raw pixels, the intensity
+histogram, LBP and the rank baseline, while indistinguishable from the random projection. On CIFAR-10 it is
+above the other five competitors; its clean difference from HOG is \pairMsocdHogCifarKmeansClean{} (k-means)
+and \pairMsocdHogCifarWardClean{} (Ward), nominally positive with bootstrap intervals excluding zero, but not
+significant after Holm correction (adjusted $p = \pairMsocdHogCifarKmeansCleanPHolm$ and
+\pairMsocdHogCifarWardCleanPHolm). We therefore report the CIFAR-10 clean lead as suggestive rather than
+established. For tone-map degradation, no pairwise contrast survives Holm correction; on these benchmarks the
+data do not establish a relative robustness advantage of \msocd{} over HOG.
 
 \begin{table}[t]
 \caption{Replication study. \nRepsMnist{} independent class-balanced subsamples of $n=2000$ on MNIST and the same
@@ -1105,8 +1121,9 @@ descriptor is a few histogram lookups per block, and its cost is comparable to t
 than an order of magnitude below them: it extracts a 4000-image MNIST subsample in \timingMsocdMnist{} seconds
 against \timingHogMnist{} for HOG, which is slightly faster, but on CIFAR-10 it is slower
 (\timingMsocdCifar{} against \timingHogCifar{}). It needs
-no training --- and on clean data it is competitive rather than dominant: first on CIFAR-10, third on MNIST behind
-HOG and a random projection. Second, the mechanism is exactly what the theory says it is. Under a tone map the
+no training --- and on clean data it is competitive rather than dominant: nominally ahead of HOG on CIFAR-10 by a
+small lead that is not resolvable after family-wise correction, and third on MNIST behind HOG and a random
+projection. Second, the mechanism is exactly what the theory says it is. Under a tone map the
 features do not move at all; what movement remains is 8-bit quantisation, which Theorem~\ref{Thm2} bounds and the
 simulation measures at $0.02$--$0.03$ in total variation, and the tie structure of Remark~\ref{Rem2}. Third, in
 the controlled simulation, where competing descriptors are not normalised, \msocd{} leads by a margin of roughly

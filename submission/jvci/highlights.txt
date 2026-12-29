@@ -1,0 +1,5 @@
+﻿Ordinal image descriptor exactly invariant to strictly increasing tone maps
+Finite-sample stability bound quantifies 8-bit and noise deviation
+Reproducible benchmark with paired replication and direct pairwise tests
+Shows accuracy cost of invariance on greyscale and mixed real-data gains
+Reports negative and mixed evidence with public code and data

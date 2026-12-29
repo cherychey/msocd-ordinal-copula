@@ -513,6 +513,36 @@ def main() -> int:
             if i < len(fam):
                 define_num(f"holm{letter}", 0.05 / (n_tests - i), 5)
 
+    # ------------------------------------------------------------------ #
+    # direct paired contrasts of MSOCD against each competitor (clean ACC
+    # and degradation), with Holm correction over the complete family.
+    # ------------------------------------------------------------------ #
+    pair = read("replication_pairwise_summary")
+    if pair is not None:
+        define_num("pairNTotal", float(len(pair)), 0)
+        define_num("pairNSig", float(pair["significant_holm"].sum()), 0)
+        define_num("pairNSigClean",
+                   float((pair["outcome"].eq("clean") & pair["significant_holm"]).sum()), 0)
+        define_num("pairNSigDeg",
+                   float((pair["outcome"].eq("deg") & pair["significant_holm"]).sum()), 0)
+        for ds, tag in (("mnist", "Mnist"), ("cifar10", "Cifar")):
+            for clusterer, ctag in (("kmeans", "Kmeans"), ("ward", "Ward")):
+                for outcome, otag in (("clean", "Clean"), ("deg", "Deg")):
+                    row = pair[
+                        pair["dataset"].eq(ds)
+                        & pair["clusterer"].eq(clusterer)
+                        & pair["outcome"].eq(outcome)
+                        & pair["contrast"].eq("msocd-minus-hog")
+                    ]
+                    if not len(row):
+                        continue
+                    r = row.iloc[0]
+                    key = f"MsocdHog{tag}{ctag}{otag}"
+                    define_num(f"pair{key}", float(r["diff_mean"]), 3)
+                    define_num(f"pair{key}Lo", float(r["ci_lo"]), 3)
+                    define_num(f"pair{key}Hi", float(r["ci_hi"]), 3)
+                    define_num(f"pair{key}PHolm", float(r["p_holm"]), 3)
+
     # k selected by the silhouette criterion, per descriptor: the stability
     # table's caption promises the column, so the column has to exist.
     for ds in ("mnist", "cifar10"):

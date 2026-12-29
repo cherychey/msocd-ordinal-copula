@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{xurl}
+\usepackage{parskip}
+
+\begin{document}
+
+\begin{flushright}
+30 December 2026
+\end{flushright}
+
+\noindent
+Prof.\ Junsong Yuan\\
+Editor-in-Chief\\
+\emph{Journal of Visual Communication and Image Representation}
+
+\vspace{1em}
+\noindent Dear Professor Yuan,
+
+On behalf of my co-authors, Utari Wijayanti and Fitriani Agustina, I submit our manuscript
+entitled ``Invariance Is Not Free: A Multi-Scale Ordinal--Correlation Descriptor for
+Photometrically Robust Clustering'' for consideration as a Research Article in the
+\emph{Journal of Visual Communication and Image Representation}.
+
+The paper studies a practical image-representation question: image clustering pipelines
+usually normalise photometry, yet the descriptors applied afterwards are not invariant to
+that normalisation. We introduce the Multi-Scale Ordinal--Correlation Descriptor (MSOCD),
+a training-free image representation built from ordinal patterns of $2\times2$ blocks,
+neighbour-exceedance profiles and a rank correlogram over dyadic scales and a spatial
+pyramid. We prove that it is exactly invariant to every strictly increasing tone map, bound
+the finite-sample deviation of its block-pattern histogram under bounded perturbations, and
+characterise its behaviour under decreasing maps. We further view its coordinates as
+plug-in averages of bounded local statistics and give a central limit theorem under
+stationarity and mixing conditions.
+
+The empirical component is a reproducible factorial study of eight descriptors, eleven
+photometric conditions and four clustering back-ends, covering synthetic textures, an
+8$\times$8 digits benchmark, MNIST and CIFAR-10, paired replication over independent
+subsamples, ablations, full-scale runs and a stress test with a different random monotone
+tone curve for every image. We report the results transparently rather than claiming a
+uniform advantage: exact invariance is inexpensive, but on clean greyscale MNIST HOG is
+considerably more accurate, while on CIFAR-10 MSOCD is only slightly ahead of HOG and that
+small difference does not survive family-wise correction in direct paired tests. Under
+tone maps, the pairwise degradation contrasts do not establish a relative robustness
+advantage over HOG, and the controlled simulation remains the main positive evidence for
+the mechanism. We believe this combination of a clean invariance result, a reproducible
+comparison and an honest account of its limits fits the journal's interest in image
+representation, visual data analysis and quantitative evaluation.
+
+The complete code, generated tables, figures and seeds are publicly available at
+\url{https://github.com/cherychey/msocd-ordinal-copula}, archived at DOI
+\url{https://doi.org/10.5281/zenodo.23614828}. The supplementary material is provided as a
+separate PDF.
+
+The manuscript is not published and is not under consideration elsewhere. The authors
+declare no competing interests. This work was supported by Universitas Pendidikan Indonesia
+under the Riset Afirmasi Dosen programme (Contract No.\ 990/UN40.F7/PT.01.01/2026).
+
+Thank you for considering our submission.
+
+\vspace{1em}
+\noindent Sincerely,\\[1.5em]
+Husty Serviana Husain (corresponding author)\\
+Department of Mathematics Education\\
+Universitas Pendidikan Indonesia\\
+Bandung, Indonesia\\
+E-mail: \texttt{serviana@upi.edu}\\
+ORCID: 0009-0000-1347-4027
+
+\end{document}

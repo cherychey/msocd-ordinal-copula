@@ -99,6 +99,10 @@ STAGES: dict[str, tuple] = {
                    "mnist", "cifar10", "replication_ablation_mnist"],
         "bootstrap intervals and signed-rank tests for the replication",
     ),
+    "pairwise-analysis": (
+        lambda a: ["../scripts/analyse_pairwise.py"],
+        "direct paired contrasts of MSOCD against each competitor",
+    ),
     "practical-mnist": (
         lambda a: ["run_practical.py", "--dataset", "mnist", "--n", str(a.n)],
         "stress test under unknown per-image tone curves, MNIST",
@@ -112,7 +116,7 @@ STAGES: dict[str, tuple] = {
 DEFAULT_ORDER = ["theory", "simulation", "digits", "digits-ablation",
                  "mnist", "mnist-ablation", "cifar10", "cifar10-ablation",
                  "stability", "replication-mnist", "replication-cifar10",
-                 "replication-ablation", "replication-analysis",
+                 "replication-ablation", "replication-analysis", "pairwise-analysis",
                  "practical-mnist", "practical-cifar10", "fullscale"]
 
 

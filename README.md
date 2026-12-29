@@ -12,7 +12,7 @@ Repositori ini adalah artefak lengkap untuk naskah
 
 > **Invariance Is Not Free: A Multi-Scale Ordinal–Correlation Descriptor for Photometrically
 > Robust Clustering**
-> H. S. Husain, U. Wijayanti, F. Agustina — *Statistical Analysis and Data Mining: The ASA Data Science Journal* (naskah disiapkan untuk dikirim).
+> H. S. Husain, U. Wijayanti, F. Agustina — *Journal of Visual Communication and Image Representation* (naskah disiapkan untuk dikirim).
 
 Setiap angka di dalam naskah dihasilkan otomatis dari tabel CSV di `results/tables/`,
 sehingga teks tidak mungkin menyimpang dari hasil eksperimen.
@@ -212,6 +212,7 @@ python scripts/run_notebooks.py --quick --in-process   # cadangan tanpa kernel
 | `experiments/run_replication.py --dataset {mnist,cifar10}` | `replication_<dataset>.csv` |
 | `experiments/run_practical.py --dataset {mnist,cifar10}` | `practical_<dataset>.csv` (per-image tone curves) |
 | `scripts/analyse_replication.py` | `replication_*_summary.csv` (mean, CI bootstrap, uji Wilcoxon) |
+| `scripts/analyse_pairwise.py` | `replication_pairwise_summary.csv` (uji berpasangan MSOCD vs pesaing, koreksi Holm) |
 | `scripts/build_notebooks.py` | `notebooks/*.ipynb` |
 | `scripts/run_notebooks.py` | menjalankan semua notebook dan melaporkan kegagalan sel |
 
