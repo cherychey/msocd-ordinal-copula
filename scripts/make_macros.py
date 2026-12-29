@@ -440,6 +440,51 @@ def main() -> int:
                            float(row["acc_mean"].iloc[0]), 3)
 
     # ------------------------------------------------------------------ #
+    # controlled invariance simulation: MSOCD vs its fixed-quantization
+    # sibling (same architecture, non-invariant)
+    # ------------------------------------------------------------------ #
+    ctrl = read("invariance_control_summary")
+    if ctrl is not None:
+        define_num("ctrlN", float(ctrl["n_reps"].iloc[0]), 0)
+        ctrl_names = {
+            "msocd": "Msocd", "msocd_q8": "QEight", "msocd_q16": "QSixteen",
+            "raw": "Raw", "rank": "Rank", "hist64": "Hist", "lbp": "Lbp",
+        }
+        ctrl_tones = {
+            "identity": "Clean", "gamma_0.45": "Gamma",
+            "per_image_gamma": "PerImageGamma",
+        }
+        for name, key in ctrl_names.items():
+            clean = ctrl[(ctrl["descriptor"] == name) & (ctrl["tone"] == "identity")]
+            per = ctrl[(ctrl["descriptor"] == name) &
+                       (ctrl["tone"] == "per_image_gamma")]
+            for tone, tkey in ctrl_tones.items():
+                row = ctrl[(ctrl["descriptor"] == name) & (ctrl["tone"] == tone)]
+                if len(row):
+                    define_num(f"ctrl{key}{tkey}", float(row["acc_mean"].iloc[0]), 3)
+            if len(clean) and len(per):
+                define_num(f"ctrl{key}Deg",
+                           float(clean["acc_mean"].iloc[0] - per["acc_mean"].iloc[0]), 3)
+
+    # ------------------------------------------------------------------ #
+    # learned autoencoder baseline: MNIST and CIFAR-10, four conditions
+    # ------------------------------------------------------------------ #
+    for ds, tag in (("mnist", "Mnist"), ("cifar10", "Cifar")):
+        learn = read(f"learned_baseline_{ds}")
+        if learn is None:
+            continue
+        means = (learn.groupby(["descriptor", "condition"], as_index=False)["acc"]
+                 .mean())
+        for _, r in means.iterrows():
+            desc = {"msocd": "Msocd", "hog": "Hog", "mlp_ae": "Ae"}.get(
+                str(r["descriptor"]), str(r["descriptor"]).capitalize())
+            cond = {"identity": "Clean", "gamma_0.45": "Gamma",
+                    "per_image_gamma": "PerImageGamma",
+                    "per_image_logistic": "Logistic"}.get(str(r["condition"]),
+                                                          str(r["condition"]).capitalize())
+            define_num(f"learn{desc}{tag}{cond}", float(r["acc"]), 3)
+
+    # ------------------------------------------------------------------ #
     # stability
     # ------------------------------------------------------------------ #
     for ds in ("mnist", "cifar10"):

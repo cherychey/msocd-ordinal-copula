@@ -63,7 +63,7 @@ not invariant to it. We introduce the Multi-Scale Ordinal--Correlation Descripto
 from ordinal statistics of local intensity patterns: histograms of the $24$ permutations of $2\times2$ blocks,
 neighbour exceedance profiles and a rank autocorrelation, over dyadic scales and a spatial pyramid. Every
 coordinate depends only on intensity orderings, so \msocd{} is exactly invariant to every strictly increasing
-tone map; we prove this, bound its block-histogram deviation, and derive a central limit theorem. A reproducible
+tone map; we prove this, bound its histogram deviations, and derive a central limit theorem. A reproducible
 study crosses up to
 \nDescriptors{} descriptors, \nConditions{} conditions and \nClusterers{} clustering algorithms on simulation,
 a small benchmark, MNIST and CIFAR-10. In simulation, where competitors are not normalised, \msocd{} reaches
@@ -122,9 +122,10 @@ The contribution is fivefold.
 pointwise map (Theorem~\ref{Thm1}), not merely to the specific augmentations used in training. The property holds
 coordinatewise and exactly, so no approximation or tolerance is involved; the only caveat is 8-bit storage, which
 we treat explicitly.
-\item \textbf{A finite-sample stability bound for the block-pattern histogram.} A $2\times2$ block can only change
-its ordinal pattern if two of its intensities are within $2\varepsilon$ of each other. This yields a total
-variation bound that is simple enough
+\item \textbf{Finite-sample stability bounds for the block-pattern and exceedance histograms.} A $2\times2$
+block can only change its ordinal pattern if two of its intensities are within $2\varepsilon$ of each other;
+an exceedance count can only change if a centre and a neighbour are within $2\varepsilon$. These yield total
+variation bounds that are simple enough
 to check numerically (Theorem~\ref{Thm2} and Corollary~\ref{Cor1}), and it covers
 quantisation, additive noise and clipping in one statement.
 \item \textbf{An estimator view and distribution-free inference.} Each coordinate is a plug-in average of a bounded
@@ -348,6 +349,28 @@ bound gives $\Pr[A_\varepsilon]\le 6\times 4M\varepsilon = 24M\varepsilon$; Theo
 $\|\cdot\|_{\TV}\le 1$ finish the argument.
 \end{proof}
 
+\begin{corollary}[Stability of the exceedance histogram]
+\label{CorExc}
+Let $q$ and $\tilde q$ be the histograms of $k(x)$ in \eqref{Eq2} for $I$ and $\tilde I$, and let
+$\Omega^\circ$ be the interior pixels. Then
+\[
+  \|q-\tilde q\|_{\TV}
+  \;\le\; \frac{1}{|\Omega^\circ|}\sum_{x\in\Omega^\circ}
+  \Pr\big[\exists u\in\mathcal{N}: |I(x+u)-I(x)|\le 2\varepsilon\big].
+\]
+If the image intensities are i.i.d.\ with marginal density bounded by $M$, the right-hand side is at most
+$\min(1,\,32M\varepsilon)$.
+\end{corollary}
+
+\begin{proof}
+The count $k(x)$ changes only if the order of the centre and at least one of its eight neighbours is reversed,
+which requires their intensities to be within $2\varepsilon$. The two histograms differ by at most the fraction
+of interior pixels whose count changes, which is at most the advertised probability by the union bound. Under
+the i.i.d.\ bounded-density assumption each of the eight neighbour pairs has probability at most $4M\varepsilon$
+of lying within $2\varepsilon$ (the same calculation as in Corollary~\ref{Cor1}), so the union bound gives
+$\Pr[\exists u\in\mathcal{N}: |I(x+u)-I(x)|\le 2\varepsilon]\le 8\times 4M\varepsilon=32M\varepsilon$.
+\end{proof}
+
 Corollary~\ref{Cor1} explains the shape of the empirical results. The descriptor is exactly invariant to the
 \emph{map}, and the only deviation in a real pipeline comes from the fact that two intensities that were distinct
 may land on the same grey level after the map is stored in 8 bits. The deviation is therefore not a defect of the
@@ -415,6 +438,8 @@ is positive. Replacing the ranks in \eqref{Eq3} by their empirical
 counterparts changes the rank field uniformly by $O_p(N^{-1/2})$, because the rank transform is the empirical
 distribution function evaluated at the intensities; the delta method then extends the limit to the ratio
 $\rho(u)$.
+The same argument with the Cram\'er--Wold device yields a joint normal limit for any finite collection of
+coordinates.
 \end{proof}
 
 One consequence matters for statistical practice: since the descriptor is exactly invariant (Theorem~\ref{Thm1}),
@@ -628,6 +653,37 @@ raw pixels the clean interval is \simidentityRawCi{} and the per-image-gamma int
 \msocd{} the same two intervals are \simidentityMsocdCi{} and \simperimagegammaMsocdCi{}, which overlap almost
 completely: the tone map costs nothing the design can see. That difference between a separated pair and an
 overlapping pair is the whole of the simulation's claim, and it does not depend on comparing the point estimates.
+
+To separate invariance from the local ordinal structure, we also evaluated a fixed-quantization sibling of
+\msocd{}. The sibling uses the same blocks, scales and pyramid, but rounds every image to eight fixed intensity
+levels before computing the descriptor. It is therefore not invariant to a tone map: a map can move pixels
+across quantization boundaries. Over \ctrlN{} independent replications (Table~\ref{TabControl}), this
+MSOCD-Q8 control reaches \ctrlQEightClean{} clean ACC, close to \ctrlMsocdClean{} for \msocd{}, but falls to
+\ctrlQEightPerImageGamma{} under per-image gamma (a drop of \ctrlQEightDeg{}), while \msocd{} moves from
+\ctrlMsocdClean{} to \ctrlMsocdPerImageGamma{} (a change of \ctrlMsocdDeg{}). This is the comparison that isolates
+invariance: same architecture, different behaviour under the map. A 16-level sibling was also run and did not
+degrade measurably under these two maps; the eight-level version is the informative control.
+
+\begin{table}[t]
+\caption{Controlled simulation isolating invariance: \msocd{} and its fixed-quantization sibling MSOCD-Q8 have
+the same blocks, scales and pyramid, but Q8 rounds each image to eight fixed intensity levels and is therefore
+not invariant to tone maps. Mean ACC over \ctrlN{} independent replications.}
+\label{TabControl}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Descriptor & clean & per-image $\gamma$ \\
+\midrule
+\msocd{}       & \ctrlMsocdClean & \ctrlMsocdPerImageGamma \\
+MSOCD-Q8       & \ctrlQEightClean & \ctrlQEightPerImageGamma \\
+Raw pixels     & \ctrlRawClean & \ctrlRawPerImageGamma \\
+Rank pixels    & \ctrlRankClean & \ctrlRankPerImageGamma \\
+Intensity hist.& \ctrlHistClean & \ctrlHistPerImageGamma \\
+LBP            & \ctrlLbpClean & \ctrlLbpPerImageGamma \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[t]
 \caption{Simulation study, mean ACC over 200 replications. The first column is the
@@ -1110,6 +1166,40 @@ Random projection   & \pracRandprojMnistClean & \pracRandprojMnistLogistic & \pr
 \end{tabular}
 \end{table}
 
+\subsection{Learned-representation check}
+\label{Sec610}
+
+To check whether the comparison is merely an artefact of classical hand-crafted baselines, we trained a
+two-hidden-layer neural autoencoder on the clean images of each dataset (unsupervised; no labels), used its
+64-dimensional bottleneck as a learned image representation, and applied the same PCA embedding and four
+clustering back-ends. Table~\ref{TabLearned} reports the result. On MNIST the autoencoder reaches
+\learnAeMnistClean{} clean ACC against \learnMsocdMnistClean{} for \msocd{} and \learnHogMnistClean{} for HOG;
+under the per-image logistic curve it reaches \learnAeMnistLogistic{} against \learnMsocdMnistLogistic{} for
+\msocd{}. On CIFAR-10 it reaches \learnAeCifarClean{} clean against \learnMsocdCifarClean{} for \msocd{} and
+\learnHogCifarClean{} for HOG, and \learnAeCifarLogistic{} under the logistic curve against
+\learnMsocdCifarLogistic{} for \msocd{}. This shallow autoencoder does not close the gap and is less stable
+under tone maps than \msocd{}; it is not a modern deep self-supervised representation, so the comparison is a
+sanity check rather than a test against state-of-the-art learned features.
+
+\begin{table}[t]
+\caption{Learned-representation check: a two-hidden-layer neural autoencoder (256--64) trained on the clean
+images of each dataset; mean ACC over the four clustering back-ends on \nMain{} images per dataset.}
+\label{TabLearned}
+\centering
+\small
+\begin{tabular}{lccc|ccc}
+\toprule
+& \multicolumn{3}{c}{MNIST} & \multicolumn{3}{c}{CIFAR-10} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Descriptor & clean & per-image $\gamma$ & logistic & clean & per-image $\gamma$ & logistic \\
+\midrule
+\msocd{} & \learnMsocdMnistClean & \learnMsocdMnistPerImageGamma & \learnMsocdMnistLogistic & \learnMsocdCifarClean & \learnMsocdCifarPerImageGamma & \learnMsocdCifarLogistic \\
+HOG & \learnHogMnistClean & \learnHogMnistPerImageGamma & \learnHogMnistLogistic & \learnHogCifarClean & \learnHogCifarPerImageGamma & \learnHogCifarLogistic \\
+MLP autoencoder & \learnAeMnistClean & \learnAeMnistPerImageGamma & \learnAeMnistLogistic & \learnAeCifarClean & \learnAeCifarPerImageGamma & \learnAeCifarLogistic \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
 \label{Sec7}
 
@@ -1172,9 +1262,9 @@ genuine negative control, because it is increasing but not injective: informatio
 permuted, and \msocd{} scores \accMSOCDMnistClip{}, below its clean figure, as it should.
 
 \paragraph{Limitations}
-Five should be stated. First, the comparison is against classical descriptors, not against learned
-representations; a modern self-supervised model would very likely beat every number in Table~\ref{Tab3} on clean
-data, and the interesting question --- whether its approximate augmentation invariance matches \msocd{}'s exact
+Five should be stated. First, the comparison includes classical descriptors and a shallow autoencoder, but not
+modern deep self-supervised representations; such a model would very likely beat every number in Table~\ref{Tab3} on clean
+data, and the question whether its approximate augmentation invariance matches \msocd{}'s exact
 invariance under a monotone map it was not trained on --- is left open. It is a question our protocol can answer
 directly, and we regard it as the most valuable extension of this work. Second, our perturbation battery is
 photometric and pointwise, plus one spatial control; geometric perturbations (rotation, translation, scaling) are

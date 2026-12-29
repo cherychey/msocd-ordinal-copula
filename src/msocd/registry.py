@@ -21,7 +21,7 @@ from typing import Callable
 import numpy as np
 
 from .baselines import BASELINES, BASELINE_LABELS
-from .descriptors import MSOCD
+from .descriptors import MSOCD, QuantizedMSOCD
 
 # --------------------------------------------------------------------------- #
 # MSOCD variants
@@ -57,6 +57,18 @@ MSOCD_LABELS: dict[str, str] = {
     "msocd_noent": "MSOCD, no entropy",
 }
 
+#: Simulation-only controls: same architecture as MSOCD, but with a fixed
+#: intensity quantisation that breaks exact invariance to tone maps.
+CONTROL_VARIANTS: dict[str, dict] = {
+    "msocd_q8": {"levels": 8},
+    "msocd_q16": {"levels": 16},
+}
+
+CONTROL_LABELS: dict[str, str] = {
+    "msocd_q8": "MSOCD, 8-level quantized control",
+    "msocd_q16": "MSOCD, 16-level quantized control",
+}
+
 #: Row order of the headline table.
 MAIN_ORDER: tuple[str, ...] = (
     "msocd",
@@ -70,7 +82,9 @@ ABLATION_ORDER: tuple[str, ...] = (
     "msocd_k1", "msocd_k2", "msocd_k4",
 )
 
-DESCRIPTOR_LABELS: dict[str, str] = {**MSOCD_LABELS, **BASELINE_LABELS}
+DESCRIPTOR_LABELS: dict[str, str] = {
+    **MSOCD_LABELS, **BASELINE_LABELS, **CONTROL_LABELS,
+}
 
 
 def to_gray(X: np.ndarray) -> np.ndarray:
@@ -85,7 +99,7 @@ def to_gray(X: np.ndarray) -> np.ndarray:
 
 
 def is_msocd(name: str) -> bool:
-    return name in MSOCD_VARIANTS
+    return name in MSOCD_VARIANTS or name in CONTROL_VARIANTS
 
 
 def make_extractor(name: str) -> Callable[[np.ndarray], np.ndarray]:
@@ -104,6 +118,15 @@ def make_extractor(name: str) -> Callable[[np.ndarray], np.ndarray]:
         extract_msocd.__name__ = f"extract_{name}"
         return extract_msocd
 
+    if name in CONTROL_VARIANTS:
+        config = dict(CONTROL_VARIANTS[name])
+
+        def extract_control(X: np.ndarray) -> np.ndarray:
+            return QuantizedMSOCD(**config).fit_transform(X)
+
+        extract_control.__name__ = f"extract_{name}"
+        return extract_control
+
     if name in BASELINES:
         baseline = BASELINES[name]
 
@@ -121,6 +144,8 @@ def descriptor_dimensionality(name: str, shape: tuple[int, ...]) -> int:
     """Raw output dimension of a descriptor for a given image shape."""
     if is_msocd(name):
         probe = np.zeros((1,) + tuple(shape), dtype=np.uint8)
+        if name in CONTROL_VARIANTS:
+            return int(QuantizedMSOCD(**CONTROL_VARIANTS[name]).fit(probe).n_features_)
         return int(MSOCD(**MSOCD_VARIANTS[name]).fit(probe).n_features_)
     probe = np.zeros((1,) + tuple(shape[:2]), dtype=np.uint8)
     return int(np.asarray(BASELINES[name](probe)).shape[1])

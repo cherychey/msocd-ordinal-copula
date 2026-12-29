@@ -549,6 +549,37 @@ class MSOCD:
                 f"n_features={self.n_features_})")
 
 
+class QuantizedMSOCD(MSOCD):
+    """MSOCD computed after rounding intensities to fixed levels.
+
+    This is a *non-invariant sibling* of MSOCD used only as a control in the
+    simulation: the architecture, scales, pyramid and blocks are identical,
+    but the fixed intensity grid means a monotone tone map can move pixels
+    across level boundaries and change the resulting ordering.
+    """
+
+    def __init__(self, levels: int = 16, **kwargs: object) -> None:
+        self.levels = int(levels)
+        super().__init__(**kwargs)
+
+    def _quantise(self, images: np.ndarray) -> np.ndarray:
+        a = np.asarray(images, dtype=np.float64)
+        if a.size and a.max() > 1.0:
+            a = a / 255.0
+        a = np.clip(a, 0.0, 1.0)
+        q = np.rint(a * (self.levels - 1)) / max(self.levels - 1, 1)
+        return q
+
+    def fit(self, images: np.ndarray) -> "QuantizedMSOCD":
+        return super().fit(self._quantise(images))
+
+    def transform(self, images: np.ndarray) -> np.ndarray:
+        return super().transform(self._quantise(images))
+
+    def fit_transform(self, images: np.ndarray) -> np.ndarray:
+        return self.fit(images).transform(images)
+
+
 def feature_names(strides: Iterable[int], config: MSOCDConfig,
                   layout: Iterable[Iterable[tuple[int, int, int, int, int, int]]],
                   n_channels: int = 1) -> list[str]:

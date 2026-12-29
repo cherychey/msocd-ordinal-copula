@@ -13,7 +13,7 @@ Disiapkan: 30 Desember 2026. Status: **draf; belum dikirim**.
 - Keywords (6; JVCI menerima 1–7): Ordinal patterns; rank statistics; invariance; clustering; image descriptors; reproducibility
 - Highlights: file `highlights.txt`, 5 butir, masing-masing < 85 karakter
 - Bahasa: Inggris
-- Jumlah halaman PDF: 28 halaman (elsarticle preprint, 12 pt, bernomor baris)
+- Jumlah halaman PDF: 29 halaman (elsarticle preprint, 12 pt, bernomor baris)
 
 ## Penulis dan afiliasi
 
@@ -50,7 +50,7 @@ JVCI adalah jurnal hybrid Elsevier:
 
 | Berkas | Fungsi |
 |---|---|
-| `manuscript.pdf` | PDF naskah utama (elsarticle preprint, 28 halaman) |
+| `manuscript.pdf` | PDF naskah utama (elsarticle preprint, 29 halaman) |
 | `manuscript.tex` | Sumber LaTeX versi Elsevier |
 | `references.bib` | Bibliografi untuk elsarticle-num (tanpa field DOI karena masalah kompatibilitas `\path` pada Tectonic; canonical `paper/references.bib` tetap utuh) |
 | `supplementary_material.pdf` | Suplemen 7 halaman (termasuk Table S6, paired contrasts) |

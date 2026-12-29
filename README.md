@@ -211,6 +211,8 @@ python scripts/run_notebooks.py --quick --in-process   # cadangan tanpa kernel
 | `experiments/run_stability.py --dataset {digits,mnist,cifar10}` | `stability_<dataset>.csv` |
 | `experiments/run_replication.py --dataset {mnist,cifar10}` | `replication_<dataset>.csv` |
 | `experiments/run_practical.py --dataset {mnist,cifar10}` | `practical_<dataset>.csv` (per-image tone curves) |
+| `experiments/run_invariance_control.py` | `invariance_control_{raw,summary}.csv` (kuantisasi tetap vs MSOCD) |
+| `experiments/run_learned_baseline.py --dataset {mnist,cifar10}` | `learned_baseline_<dataset>.csv` (autoencoder MLP) |
 | `scripts/analyse_replication.py` | `replication_*_summary.csv` (mean, CI bootstrap, uji Wilcoxon) |
 | `scripts/analyse_pairwise.py` | `replication_pairwise_summary.csv` (uji berpasangan MSOCD vs pesaing, koreksi Holm) |
 | `scripts/build_notebooks.py` | `notebooks/*.ipynb` |

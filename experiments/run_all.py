@@ -111,13 +111,26 @@ STAGES: dict[str, tuple] = {
         lambda a: ["run_practical.py", "--dataset", "cifar10", "--n", str(a.n)],
         "stress test under unknown per-image tone curves, CIFAR-10",
     ),
+    "invariance-control": (
+        lambda a: ["run_invariance_control.py", "--reps", "100"],
+        "controlled simulation with a fixed-quantization non-invariant sibling",
+    ),
+    "learned-mnist": (
+        lambda a: ["run_learned_baseline.py", "--dataset", "mnist", "--n", str(a.n)],
+        "shallow neural autoencoder baseline, MNIST",
+    ),
+    "learned-cifar10": (
+        lambda a: ["run_learned_baseline.py", "--dataset", "cifar10", "--n", str(a.n)],
+        "shallow neural autoencoder baseline, CIFAR-10",
+    ),
 }
 
 DEFAULT_ORDER = ["theory", "simulation", "digits", "digits-ablation",
                  "mnist", "mnist-ablation", "cifar10", "cifar10-ablation",
                  "stability", "replication-mnist", "replication-cifar10",
                  "replication-ablation", "replication-analysis", "pairwise-analysis",
-                 "practical-mnist", "practical-cifar10", "fullscale"]
+                 "practical-mnist", "practical-cifar10",
+                 "invariance-control", "learned-mnist", "learned-cifar10", "fullscale"]
 
 
 def main(argv: list[str] | None = None) -> int:

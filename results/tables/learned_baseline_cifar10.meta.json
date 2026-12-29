@@ -1,0 +1,55 @@
+{
+  "dataset": "cifar10",
+  "n": 4000,
+  "seed": 20260101,
+  "distortion_seed": 0,
+  "descriptors": [
+    "msocd",
+    "hog",
+    "mlp_ae"
+  ],
+  "conditions": [
+    "identity",
+    "gamma_0.45",
+    "per_image_gamma",
+    "per_image_logistic"
+  ],
+  "clusterers": [
+    "kmeans",
+    "gmm",
+    "ward",
+    "spectral"
+  ],
+  "embedding": {
+    "n_components": 50,
+    "whiten": false,
+    "standardize": true
+  },
+  "autoencoder": {
+    "hidden_layer_sizes": [
+      256,
+      64
+    ],
+    "epochs": 60,
+    "fit_seconds": 46.102120300000024
+  },
+  "environment": {
+    "python": "3.12.14",
+    "executable": "C:\\Users\\ahaku\\Downloads\\MSOCD-Ordinal-Copula-Descriptor\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "cpu_count": 16,
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "sklearn": "1.9.1",
+      "skimage": "0.26.0",
+      "matplotlib": "3.11.2",
+      "pandas": "3.0.6",
+      "msocd": "1.0.0"
+    },
+    "git_revision": "a367e80",
+    "timestamp": "2026-12-30T06:19:02+0700"
+  }
+}
