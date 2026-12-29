@@ -45,8 +45,8 @@
 \maketitle
 
 \noindent
-This supplement holds the material that the main text refers to as Tables~S1--S4 and Figures~S1--S4,
-and the numerical checks of Section~S5. Nothing here is needed to follow the argument; every number quoted in the main text is also
+This supplement collects the material the main text refers to as Tables~S1--S6 and Figures~S1--S4, together
+with the numerical checks of Section~S5. The main text can be read without it. Every number quoted there is
 generated from the same CSV files, and the repository contains the scripts that produce them.
 
 \section*{S1\quad Change of each descriptor under increasing tone maps}
@@ -121,14 +121,14 @@ concludes --- on these two benchmarks it does not do so reliably.}
 
 \section*{S3\quad The single-run ablation}
 
-Table~S3 is the ablation as it was first produced: one clustering pass over a class-balanced subsample of
-$n=4000$, $k$-means with $n_{\mathrm{init}}=50$. It is reproduced here because Table~3 of the main text replaces it,
-and because the difference between the two is itself the point: over 20 replications the block-pattern-only
-variant is \ablRepBopClean{} against \ablRepFullClean{} for the full descriptor, a gap whose intervals overlap,
-whereas this single run puts the same two variants at \ablBopMnistClean{} and \ablFullMnistClean{} --- a gap of
-$0.027$ against the replicated $0.026$. The two runs agree on the size of the gap; what the replication adds is
-that the gap is not resolvable, and what the single run adds is that from one drawing the effect would have looked
-real. Both tables are printed so that the two can be compared directly.
+Table~S3 shows the ablation as it was first produced: one clustering pass over a class-balanced subsample of
+$n=4000$, with $k$-means and $n_{\mathrm{init}}=50$. We keep it for comparison with Table~3 of the main text, and
+the difference between the two is informative. Over 20 replications the block-pattern-only variant reaches
+\ablRepBopClean{} against \ablRepFullClean{} for the full descriptor, a gap whose intervals overlap. The single
+run puts the same variants at \ablBopMnistClean{} and \ablFullMnistClean{}, a gap of $0.027$ against the
+replicated $0.026$. The two runs agree on the size of the gap. Replication shows that it is not resolvable;
+from one drawing alone, it would have looked real. Both tables are printed so that they can be compared
+directly.
 
 \begin{table}[H]
 \caption{The single-run ablation, $n=4000$, one clustering pass, $k$-means with $n_{\mathrm{init}}=50$. Compare
@@ -192,25 +192,21 @@ LBP                 & \fullLbpCifaridentity{} \\
 
 \section*{S5\quad The theory, checked numerically}
 
-This section carries the numerical checks of Theorems~1 and 2 and of Remark~1 that the main text
-summarises. Table~S1 and Figure~S1 above are the first half of it; the chain of Theorem~2 and the
-reversal experiment of Remark~1 are below.
+This section collects the numerical checks of Theorems~1 and 2 and Remark~1 summarised in the main text.
+Table~S1 and Figure~S1 above form the first part; the stability chain and the reversal experiment follow.
 
 
 
 
-Table~S1 reports, for every descriptor, the mean absolute change produced by the strictly increasing maps
-of Section~5.2 of the main text, both when the map is evaluated in floating point and when its result is stored as an
-8-bit image; Figure~S1 shows the same comparison graphically. The first column is the prediction
-of Theorem~1: \msocd{} changes by exactly
-\invMSOCDExact{}, as does the rank-pixel baseline, while raw pixels change by \invRawExact{}, the intensity
-histogram by \invHistExact{} and HOG by \invHogExact{} (Table~S1). The second
-column is the realistic pipeline. Because
-rounding two distinct grey levels onto the same integer destroys strict monotonicity, no descriptor is exactly
-invariant there, and \msocd{} changes by \quantMsocd{} on average --- about one order of magnitude less than
-the competitors, and comparable to the rank baseline, which uses $784$ coordinates to \msocd{}'s
-$\nFeaturesMnist{}$. The per-descriptor values and the graphical version of the same comparison are in
-Table~S1 and Figure~S1.
+Table~S1 reports, for every descriptor, the mean absolute change produced by the strictly increasing maps of
+Section~5.2 of the main text. It gives both the floating-point evaluation of each map and the result after
+storage as an 8-bit image; Figure~S1 shows the same comparison graphically. The first column tests Theorem~1:
+\msocd{} changes by exactly \invMSOCDExact{}, as does the rank-pixel baseline, while raw pixels change by
+\invRawExact{}, the intensity histogram by \invHistExact{} and HOG by \invHogExact{}. The second column reflects
+the realistic pipeline. Rounding two distinct grey levels onto the same integer destroys strict monotonicity,
+so no descriptor is exactly invariant there. \msocd{} changes by \quantMsocd{} on average, about one order of
+magnitude less than the competitors and comparable to the rank baseline, which uses $784$ coordinates to
+\msocd{}'s $\nFeaturesMnist{}$.
 
 Theorem~2 is checked by measuring all four quantities of the chain
 $\TV \le \text{change rate} \le \Pr[A_\varepsilon] \le \min(1,24M\varepsilon)$ over a grid of perturbation radii,
@@ -234,10 +230,10 @@ contains a tie --- the background is exactly zero over large regions --- so $\Pr
 is a statement about pixel grids and about which of the three regimes a real image occupies, and it is the reason
 we report the empirical $\Pr[A_\varepsilon]$ alongside the analytic bound throughout.
 
-The same analysis identifies where the small residual deviation in Table~S1 comes from. At the smallest
-radius in the grid, $\varepsilon = \flipEpsMin{}$, the observed total variation is at most \flipTVMinTexture{},
-consistent with the small but non-zero changes in the second column of Table~S1. The descriptor is
-exactly invariant to the map; what remains is the storage.
+The same analysis shows where the small residual deviation in Table~S1 comes from. At the smallest radius in the
+grid, $\varepsilon = \flipEpsMin{}$, the observed total variation is at most \flipTVMinTexture{}, consistent
+with the small but non-zero changes in the second column of Table~S1. The descriptor is exactly invariant to the
+map; what remains is the storage.
 
 \begin{figure}[H]
 \centering
@@ -271,12 +267,11 @@ synthetic images with no ties at all, the reversal is exact at every scale.}
 
 \section*{S6\quad Direct paired contrasts of MSOCD against HOG}
 
-Table~S5 reports the paired differences MSOCD minus HOG in clean ACC and in tone-map
-degradation, over 20 replications, two clustering back-ends and two datasets. The full
-48-contrast family (MSOCD minus each of six competitors, for clean ACC and degradation)
-is in \path{results/tables/replication_pairwise_summary.csv}; of these 48 contrasts,
-\pairNSig{} survive Holm correction, all \pairNSigClean{} belong to clean ACC, and none
-of the \pairNSigDeg{} degradation contrasts survives.
+Table~S5 reports the paired differences MSOCD minus HOG in clean ACC and tone-map degradation, over 20
+replications, two clustering back-ends and two datasets. The full 48-contrast family (MSOCD minus each of six
+competitors, for clean ACC and degradation) is in \path{results/tables/replication_pairwise_summary.csv}. Of
+these 48 contrasts, \pairNSig{} survive Holm correction, all \pairNSigClean{} belong to clean ACC, and no
+degradation contrast survives.
 
 \begin{table}[H]
 \centering
