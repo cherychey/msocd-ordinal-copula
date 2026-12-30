@@ -24,6 +24,7 @@ date-released: "2026-12-30"
 license: MIT
 repository-code: "https://github.com/cherychey/msocd-ordinal-copula"
 url: "https://github.com/cherychey/msocd-ordinal-copula/releases/tag/v1.1.0"
+doi: "10.5281/zenodo.25773353"
 keywords:
   - ordinal patterns
   - permutation entropy
