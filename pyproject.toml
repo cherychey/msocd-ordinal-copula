@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "msocd"
-version = "1.0.0"
+version = "1.1.0"
 description = "Multi-Scale Ordinal-Correlation Descriptor: exactly tone-map-invariant features for clustering"
 readme = "README.md"
 requires-python = ">=3.10"

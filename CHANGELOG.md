@@ -1,3 +1,19 @@
+## 2026-12-30 - rilis v1.1.0: revisi JVCI dan penguatan bukti
+
+Rilis ini menyiapkan artefak untuk submisi ke *Journal of Visual Communication and
+Image Representation* (Elsevier). Naskah kini memakai kelas `elsarticle`, dengan
+highlights, cover letter, dan deklarasi AI/funding yang diperbarui; pernyataan
+funding kontrak dihapus karena penelitian tidak menerima dana eksternal.
+
+Analisis baru: 48 uji berpasangan MSOCD terhadap pesaing (koreksi Holm), simulasi
+kontrol MSOCD-Q8 yang memisahkan invariansi dari struktur lokal, baseline
+autoencoder MLP pada MNIST/CIFAR-10, batas stabilitas histogram exceedance, dan
+catatan CLT multivariat. Prosa naskah dan suplemen juga disunting ulang agar lebih
+alami dan tidak kaku. Semua klaim angka tetap dihasilkan dari CSV melalui
+`scripts/make_macros.py`.
+
+---
+
 ## 2026-12-29 - uji tekanan kurva nada per gambar, dan penamaan ulang blok korelasi
 
 Menanggapi penolakan CSSC (manuscript 264328188), naskah tidak lagi memakai nama
