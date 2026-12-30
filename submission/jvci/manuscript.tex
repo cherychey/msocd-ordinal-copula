@@ -586,6 +586,13 @@ Section~\ref{Sec64} nor the ablation of Section~\ref{Sec65} carries an uncertain
 Section~\ref{Sec67} re-estimates the tone-map contrast over independent subsamples, computing both arms on the
 same images so that the subsample variance cancels.
 
+\paragraph{Use of AI-assisted tools in the analysis.}
+An AI assistant (DeepSeek) helped implement and run the post hoc paired-contrast analysis, the
+fixed-quantization control and the neural-autoencoder baseline, and also helped with LaTeX and
+language editing. The underlying data are the public benchmark datasets described above; the analysis
+code and outputs are in the public repository. The authors reviewed the outputs and take full
+responsibility for the content, data and conclusions.
+
 
 \section{Results}
 \label{Sec6}
@@ -1286,11 +1293,12 @@ through a downstream clustering accuracy that is too noisy to resolve it.
 
 \section*{Data and code availability}
 
-The complete code, the generated tables, the figures and the seeds are provided in the public repository
-\url{https://github.com/cherychey/msocd-ordinal-copula} (the repository URL retains its original registered name; the
-repository is public and contains a \texttt{README} with a single-command reproduction path). The exact version
-used here is archived at DOI \url{https://doi.org/10.5281/zenodo.23614828}, so the artefact stays citable
-independently of the repository. The repository contains the \texttt{msocd} Python package, the experiment drivers for every table, and
+The complete code, generated tables, figures and seeds are maintained in the public repository
+\url{https://github.com/cherychey/msocd-ordinal-copula} (the URL retains its original registered name; the README
+gives a single-command reproduction path). Release v1.0.1 is archived at DOI
+\url{https://doi.org/10.5281/zenodo.23614828}. The analyses added after that release, including the paired
+contrasts, the fixed-quantization control and the autoencoder baseline, are reproducible from the current
+repository. It contains the \texttt{msocd} Python package, the experiment drivers for every table, and
 \unitTests{} unit tests covering the invariance theorem, the stability chain, the tie-free reversal identity,
 the clustering back-ends and the baselines. It also includes eight annotated Jupyter notebooks that walk from
 the descriptor definition to the reproduction of every figure, the scripts that download MNIST and CIFAR-10,
@@ -1319,13 +1327,20 @@ The authors report no conflict of interest.
 
 \section*{Funding}
 
-This work was supported by Universitas Pendidikan Indonesia under the Riset Afirmasi Dosen programme
-[Contract No.\ 990/UN40.F7/PT.01.01/2026].
+This research did not receive any specific grant from funding agencies in the public, commercial, or
+not-for-profit sectors.
 
 \section*{Acknowledgements}
 
-The authors thank the Department of Mathematics Education, Universitas Pendidikan Indonesia, for supporting this
-work through Contract No.\ 990/UN40.F7/PT.01.01/2026.
+The authors thank the Department of Mathematics Education, Universitas Pendidikan Indonesia, for its academic
+support.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+
+During the preparation of this work the authors used DeepSeek in order to improve the language, structure and
+LaTeX formatting, and to assist with coding and presentation of the post hoc analyses. After using this
+tool/service, the authors reviewed and edited the content as needed and take full responsibility for the
+content of the publication.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}

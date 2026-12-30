@@ -33,8 +33,8 @@ Urutan penulis sesuai naskah: Husty Serviana Husain; Utari Wijayanti; Fitriani A
 
 - **Data and code availability:** The complete code, generated tables, figures and seeds are available in the public repository <https://github.com/cherychey/msocd-ordinal-copula> and archived at DOI <https://doi.org/10.5281/zenodo.23614828>. The analysis uses the public MNIST and CIFAR-10 benchmark datasets; no new data were collected. Scripts for downloading the datasets and verifying their checksums are included in the repository.
 - **Conflict of interest:** The authors report no conflict of interest.
-- **Funding:** This work was supported by Universitas Pendidikan Indonesia under the Riset Afirmasi Dosen programme (Contract No. 990/UN40.F7/PT.01.01/2026).
-- **Acknowledgements:** The authors thank the Department of Mathematics Education, Universitas Pendidikan Indonesia, for supporting this work through Contract No. 990/UN40.F7/PT.01.01/2026.
+- **Funding:** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+- **Acknowledgements:** The authors thank the Department of Mathematics Education, Universitas Pendidikan Indonesia, for its academic support.
 - **Ethics:** Not applicable (analysis of public benchmark data; no human or animal subjects).
 - **Preprint/duplication:** Not published and not under consideration elsewhere (the earlier CSSC submission was rejected; this is a new submission to SAM).
 

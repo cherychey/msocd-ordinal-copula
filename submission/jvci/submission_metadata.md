@@ -34,11 +34,11 @@ Urutan penulis: Husty Serviana Husain; Utari Wijayanti; Fitriani Agustina.
 ## Pernyataan
 
 - **Declaration of competing interest:** The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
-- **Funding:** This work was supported by Universitas Pendidikan Indonesia under the Riset Afirmasi Dosen programme (Contract No. 990/UN40.F7/PT.01.01/2026).
-- **Data availability:** The complete code, generated tables, figures and seeds are available in the public repository <https://github.com/cherychey/msocd-ordinal-copula> and archived at DOI <https://doi.org/10.5281/zenodo.23614828>. The analysis uses the public MNIST and CIFAR-10 benchmark datasets; no new data were collected. Download and checksum scripts are included.
+- **Funding:** This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+- **Data availability:** The current code, generated tables, figures and seeds are available in the public repository <https://github.com/cherychey/msocd-ordinal-copula>; release v1.0.1 is archived at DOI <https://doi.org/10.5281/zenodo.23614828>. The analysis uses the public MNIST and CIFAR-10 benchmark datasets; no new data were collected. Download and checksum scripts are included.
 - **Ethics:** Not applicable (public benchmark datasets; no human or animal subjects).
 - **Preprint/duplication:** Not published and not under consideration elsewhere. The earlier CSSC submission was rejected; this is a new submission to JVCI.
-- **AI-assisted tools:** the manuscript currently has no AIGC declaration. Since an AI assistant helped with language, LaTeX and revision, the corresponding author should decide whether to add a disclosure statement (Elsevier's policy asks authors to disclose generative AI use in the writing process where applicable, in a separate declaration; AI tools cannot be authors). Do not claim a disclosure if the authors do not approve it.
+- **AI-assisted tools:** the manuscript now includes (i) a Methods paragraph acknowledging AI-assisted implementation of the post hoc paired-contrast analysis, quantized control and autoencoder baseline, and (ii) the Elsevier-required "Declaration of generative AI and AI-assisted technologies in the writing process" immediately above the references. The tool named is DeepSeek; the statement covers language, structure, LaTeX and coding assistance, and states that the authors reviewed the content and take full responsibility. The corresponding author should confirm this wording before submission.
 
 ## APC / jalur publikasi
 
@@ -66,10 +66,22 @@ JVCI adalah jurnal hybrid Elsevier:
 - Pilih jalur **Subscription/Non-Open Access** agar tidak ada APC.
 - Isi declaration of competing interest, funding, data availability, dan ethical approval (Not applicable).
 - Perlu login/akun Editorial Manager; belum dilakukan dari sesi ini.
-- Jangan menekan Submit final sebelum konfirmasi penulis korespondensi, persetujuan seluruh co-author, dan keputusan deklarasi AI.
+- Jangan menekan Submit final sebelum konfirmasi penulis korespondensi dan persetujuan seluruh co-author.
 
 ## Catatan teknis
 
 - Naskah `elsarticle` dibangun oleh `scripts/build_jvci.py` dari `paper/main.tex` dan `paper/numbers.tex`.
 - `references.bib` JVCI adalah salinan tanpa baris `doi = {...}`; ini hanya workaround kompilasi, bukan perubahan pada canonical bibliography.
 - Untuk format final Elsevier, setelah acceptance kita dapat memindahkan metadata ke template elsarticle resmi dengan DOI aktif; untuk submisi awal format ini sudah sesuai free-format Elsevier.
+
+## Konfirmasi template JVCI
+
+- **Kelas:** `elsarticle` resmi Elsevier, opsi `preprint,12pt`, satu kolom, bernomor baris. Ini format yang disarankan untuk submisi awal; bukan layout final produksi Elsevier.
+- **Journal field:** `\journal{Journal of Visual Communication and Image Representation}`.
+- **Front matter:** judul, tiga penulis, afiliasi, penulis korespondensi, abstrak 196 kata, dan 6 kata kunci (JVCI menerima 1–7).
+- **Highlights:** disediakan sebagai file terpisah `highlights.txt`, 5 butir, masing-masing < 85 karakter; JVCI mewajibkan highlights pada submisi.
+- **Referensi:** `elsarticle-num` (gaya bernomor Elsevier). DOI dihapus sementara dari kopi `references.bib` karena masalah kompilasi Tectonic; bukan perubahan pada bibliografi kanonik.
+- **Pernyataan:** Declaration of competing interest, Funding (tidak ada funding), Data availability, Acknowledgements, dan Declaration of generative AI and AI-assisted technologies in the writing process sudah ada; deklarasi AI diletakkan tepat sebelum referensi sesuai pedoman Elsevier.
+- **AI dalam metode:** paragraf "Use of AI-assisted tools in the analysis" ada di Experimental protocol, menjelaskan bantuan DeepSeek untuk analisis post hoc dan penulisan.
+- **Graphical abstract:** opsional/dianjurkan JVCI, tidak wajib; belum dibuat.
+- **Double checking:** dokumen berhasil dikompilasi 29 halaman dengan `elsarticle`, 35/35 verifikasi angka, 120 tes. Satu overfull box kosmetik 2.6 pt pada header halaman pertama tidak memengaruhi isi; dapat dirapikan final bila diinginkan.
